@@ -1,0 +1,3535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Madarkaci Model School Management System</title>
+  <link rel="icon" href="assets/mms-logo.jpg" type="image/jpeg">
+  <style>
+    :root {
+      --ink: #182433;
+      --muted: #667486;
+      --line: #d8e0e8;
+      --bg: #f3f6f8;
+      --panel: #ffffff;
+      --green: #20795d;
+      --blue: #285f9d;
+      --red: #b33d3a;
+      --gold: #bd7d18;
+      --dark: #1a3452;
+      --soft: #edf2f6;
+      --shadow: 0 12px 28px rgba(23, 36, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.45 Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      min-height: 88px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(32, 121, 93, .96), rgba(40, 95, 157, .92)),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.16) 1px, transparent 1px, transparent 14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .crest {
+      width: 54px;
+      height: 54px;
+      border: 2px solid rgba(255,255,255,.86);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      background: rgba(255,255,255,.16);
+      overflow: hidden;
+    }
+    .crest img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+    h1, h2, h3 { margin: 0; letter-spacing: 0; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 21px; }
+    h3 { font-size: 16px; margin-bottom: 12px; }
+    .subtitle, .session span { color: rgba(255,255,255,.82); }
+    .session { text-align: right; font-weight: 800; }
+
+    main {
+      min-height: calc(100vh - 88px);
+      display: grid;
+      grid-template-columns: 254px minmax(0, 1fr);
+    }
+
+    nav {
+      background: var(--dark);
+      color: #fff;
+      padding: 16px;
+      overflow: auto;
+    }
+    nav button {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #dce5ee;
+      text-align: left;
+      padding: 9px 11px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    nav button.active, nav button:hover { background: var(--green); color: #fff; }
+
+    .content { padding: 20px; min-width: 0; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 15px;
+      min-width: 0;
+    }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    .hide { display: none !important; }
+
+    .metric { min-height: 104px; border-top: 4px solid var(--green); }
+    .metric.blue { border-top-color: var(--blue); }
+    .metric.gold { border-top-color: var(--gold); }
+    .metric.red { border-top-color: var(--red); }
+    .metric span { color: var(--muted); font-weight: 800; }
+    .metric strong { display: block; font-size: 28px; margin-top: 8px; }
+
+    label { display: block; color: var(--muted); font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 37px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    button.primary, button.secondary, button.danger {
+      border: 0;
+      border-radius: 6px;
+      min-height: 37px;
+      padding: 8px 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    button.primary { background: var(--green); color: #fff; }
+    button.secondary { background: #e7edf3; color: var(--ink); }
+    button.danger { background: var(--red); color: #fff; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 9px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--soft); color: #405061; font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+    .table-wrap { overflow: auto; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 23px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #e7f3ee;
+      color: var(--green);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .pill.warn { background: #fff3dc; color: #98620b; }
+    .pill.bad { background: #ffe8e8; color: var(--red); }
+    .hint { color: var(--muted); margin: 0 0 12px; }
+    .login-box { max-width: 430px; margin: 26px auto; }
+    .report-box, .card-box {
+      background: #fff;
+      border: 1px solid #aeb9c5;
+      padding: 16px;
+    }
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .report-brand { display: flex; align-items: center; gap: 10px; }
+    .report-logo { width: 58px; height: 58px; object-fit: contain; }
+    .id-card {
+      width: 330px;
+      min-height: 205px;
+      border: 2px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+    .id-logo { width: 44px; height: 44px; object-fit: contain; }
+    .photo {
+      width: 74px;
+      height: 84px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 7px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    @media (max-width: 1000px) {
+      main { grid-template-columns: 1fr; }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      nav button { margin: 0; }
+      .span-3, .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+    }
+    @media (max-width: 650px) {
+      header, .toolbar { align-items: flex-start; flex-direction: column; }
+      .session { text-align: left; }
+      .content { padding: 14px; }
+      nav { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      table { font-size: 12px; }
+      th, td { padding: 7px; }
+    }
+    @media print {
+      header, nav, .toolbar, .no-print { display: none !important; }
+      main { display: block; min-height: auto; }
+      .content { padding: 0; }
+      .page { display: none; }
+      .page.print-page { display: block !important; }
+      .panel { box-shadow: none; border: 0; }
+      body { background: #fff; }
+      .login-container { display: none !important; }
+    }
+
+    /* New Login Page Styles */
+    .login-container {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: calc(100vh - 88px);
+      margin: -20px;
+    }
+
+    .login-sidebar {
+      background: linear-gradient(160deg, #1a3452 0%, #20795d 50%, #285f9d 100%);
+      padding: 40px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-sidebar::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.08) 0%, transparent 70%);
+    }
+
+    .brand-logo {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+
+    .school-brand {
+      position: relative;
+      z-index: 1;
+    }
+
+    .school-name {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .school-tagline {
+      font-size: 14px;
+      opacity: 0.85;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .school-info {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .info-item svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .login-main {
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f6f8;
+    }
+
+    .login-form-wrapper {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(23, 36, 51, 0.12);
+      border: 1px solid #e2e8f0;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-header h3 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+
+    .login-header p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #405061;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23667486'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E");
+      background-position: right 12px center;
+      background-repeat: no-repeat;
+      background-size: 20px 20px;
+      padding-right: 40px;
+    }
+
+    .input-icon {
+      position: relative;
+    }
+
+    .input-icon svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .input-icon input {
+      padding-left: 42px !important;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, var(--green), #1a5a45);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(32, 121, 93, 0.3);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(32, 121, 93, 0.4);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .login-btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    .recover-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .recover-btn:hover {
+      background: var(--soft);
+      color: var(--ink);
+      border-color: #c5cdd5;
+    }
+
+    .demo-hint {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--soft);
+      border-radius: 8px;
+      border-left: 3px solid var(--gold);
+    }
+
+    .demo-hint p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .demo-hint strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .login-container {
+        grid-template-columns: 1fr;
+      }
+      .login-sidebar {
+        display: none;
+      }
+      .login-main {
+        padding: 20px;
+      }
+      .login-form-wrapper {
+        padding: 28px 24px;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="crest"><img src="assets/mms-logo.jpg" alt="Madarkaci Model School logo"></div>
+      <div>
+        <h1 id="schoolTitle">Madarkaci Model School</h1>
+        <div class="subtitle"> School Management System <span id="breadcrumb" style="color: #ffeb3b; margin-left: 10px; font-weight: bold;"></span></div>
+      </div>
+    </div>
+    <div class="session"><span id="activeUser">Not logged in</span><div id="sessionLabel">2025/2026 | First Term</div></div>
+  </header>
+
+  <main>
+    <nav class="no-print" id="nav">
+      <button class="active" data-section="login">Login System</button>
+      <button data-section="dashboard">Admin Menu</button>
+      <button data-section="students">Student Management</button>
+      <button data-section="staff">Staff Management</button>
+      <button data-section="classes">Class Management</button>
+      <button data-section="subjects">Subject Management</button>
+      <button data-section="scores">Result Management</button>
+      <button data-section="fees">Fee Management</button>
+      <button data-section="attendance">Attendance</button>
+      <button data-section="users">User Management</button>
+      <button data-section="settings">School Settings</button>
+      <button data-section="reports">Reports</button>
+      <button data-section="portals">Portals</button>
+      <button data-section="tools">Calendar / Backup</button>
+      <button data-section="website">Website Editor</button>
+    </nav>
+
+    <section class="content">
+      <div id="login" class="page">
+        <div class="login-container">
+          <div class="login-sidebar">
+            <div class="school-brand">
+              <div class="brand-logo">
+                <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="10" y="28" width="60" height="38" rx="4" fill="white" fill-opacity="0.15" stroke="white" stroke-width="2"/>
+                  <rect x="20" y="40" width="14" height="12" rx="2" fill="white"/>
+                  <rect x="38" y="40" width="14" height="12" rx="2" fill="white"/>
+                  <rect x="26" y="18" width="28" height="14" rx="3" fill="white" fill-opacity="0.2" stroke="white" stroke-width="1.5"/>
+                  <path d="M30 25 L34 22 L38 25 L40 21 L42 25 L46 22" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2 class="school-name">Madarkaci<br>Model School</h2>
+              <p class="school-tagline">Excellence in Education</p>
+            </div>
+            <div class="school-info">
+              <div class="info-item">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span>Quality Education</span>
+              </div>
+              <div class="info-item">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 011.171 0l4 1.714a1 1 0 01.356.257l2.707 1.869a1 1 0 000 1.84l-7 3A1 1 0 0014 12h2.5a1 1 0 00.894-.553l3-6a1 1 0 00-.42-1.168l-8-3.75z"/></svg>
+                <span>Student Management</span>
+              </div>
+              <div class="info-item">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 100 4h2a2 2 0 100-4h-.5a1 1 0 000-2H8a2 2 0 012-2v1h4v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" clip-rule="evenodd"/></svg>
+                <span>Academic Records</span>
+              </div>
+            </div>
+          </div>
+          <div class="login-main">
+            <div class="login-header">
+              <h3>Welcome Back</h3>
+              <p>Sign in to access your dashboard</p>
+            </div>
+            <div class="login-form-wrapper">
+              <div class="form-group">
+                <label>Login Type</label>
+                <div class="select-wrapper">
+                  <select id="loginRole"><option>Administrator</option><option>Teacher</option><option>Accountant</option><option>Exam Officer</option><option>Parent</option><option>Student</option></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Username</label>
+                <div class="input-icon">
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                  <input id="loginUsername" value="admin">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <div class="input-icon">
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                  <input id="loginPassword" type="password" value="admin123">
+                </div>
+              </div>
+              <button class="login-btn" onclick="doLogin()">
+                <span>Sign In</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </button>
+              <button class="recover-btn" onclick="recoverPassword()">Reset / Recover Password</button>
+            </div>
+            <div class="demo-hint">
+              <p>Demo: admin/admin123 | teacher/teacher | accountant/account123</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard" class="page hide">
+        <div class="toolbar"><h2 id="dashboardTitle">Dashboard</h2><div class="actions"><button class="secondary" onclick="showPage('reports')">Reports</button><button class="secondary" onclick="logout()">Logout</button></div></div>
+        <div id="dashboardContent"></div>
+      </div>
+
+      <div id="students" class="page hide">
+        <div class="toolbar"><h2>Student Management</h2><div class="actions"><button class="primary" onclick="saveStudent()">Save Student</button><button class="secondary" onclick="newStudent()">New</button><button class="secondary" onclick="generateAdmissionNo()">Generate Admission No</button><button class="secondary" onclick="showPromotionPanel()">🎓 Promote All Students</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-5">
+            <h3>Add / Edit Student</h3>
+            <input id="studentId" type="hidden">
+            <div class="form-grid">
+              <div><label>Admission / Reg No</label><input id="studentRegNo"></div>
+              <div><label>Class</label><select id="studentClass"></select></div>
+              <div><label>First Name</label><input id="studentFirst"></div>
+              <div><label>Middle Name</label><input id="studentMiddle"></div>
+              <div><label>Last Name</label><input id="studentLast"></div>
+              <div><label>Gender</label><select id="studentGender"><option>Female</option><option>Male</option></select></div>
+              <div><label>House</label><input id="studentHouse"></div>
+              <div><label>Date of Birth</label><input id="studentDob" type="date"></div>
+              <div><label>Religion</label><input id="studentReligion"></div>
+              <div><label>LGA</label><input id="studentLga"></div>
+              <div><label>State</label><input id="studentState"></div>
+              <div><label>Parent Name</label><input id="studentParent"></div>
+              <div><label>Parent Phone</label><input id="studentPhone"></div>
+              <div class="full"><label>Parent Address</label><textarea id="studentAddress"></textarea></div>
+              <div><label>Medical Fitness</label><input id="studentMedical"></div>
+              <div><label>Status</label><select id="studentStatus"><option>Active</option><option>Graduated</option><option>Transferred</option></select></div>
+              <div class="full"><label>Student Photo</label><input type="file" id="studentPhoto" accept="image/*" onchange="handlePhoto(event)"></div>
+              <div class="photo" id="studentPhotoPreview" style="width:100px; height:110px;">PHOTO</div>
+            </div>
+          </div>
+          <div class="panel span-7">
+            <h3>Student Search and Filtering</h3>
+            <div class="form-grid" style="margin-bottom:12px">
+              <div><label>Search</label><input id="studentSearch" oninput="renderStudents()" placeholder="Name, reg no, parent phone"></div>
+              <div><label>Filter Class</label><select id="studentFilterClass" onchange="renderStudents()"></select></div>
+            </div>
+            <div class="table-wrap" id="studentTable"></div>
+          </div>
+        </div>
+
+        <!-- PROMOTION PANEL OVERLAY -->
+        <div id="promotionOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center">
+          <div style="background:#fff;border-radius:10px;width:min(700px,95vw);max-height:85vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.3)">
+            <div style="padding:18px 22px 12px;border-bottom:1px solid #e0e0e0;display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0;color:#1565c0">🎓 Bulk Student Promotion</h3>
+              <button onclick="hidePromotionPanel()" style="background:none;border:none;font-size:1.4em;cursor:pointer;color:#888">✕</button>
+            </div>
+            <div style="padding:16px 22px">
+              <p style="color:#555;margin:0 0 14px;font-size:.93em">Set the destination class for each class. Students marked <strong>Graduated</strong> will be set to inactive and removed from class lists.</p>
+              <div id="promotionMappingTable"></div>
+            </div>
+            <div style="padding:12px 22px 18px;border-top:1px solid #eee;display:flex;gap:10px;justify-content:flex-end">
+              <button class="secondary" onclick="hidePromotionPanel()">Cancel</button>
+              <button class="primary" onclick="runBulkPromotion()">✓ Run Promotion</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="staff" class="page hide">
+        <div class="toolbar"><h2>Staff Management</h2><div class="actions"><button class="primary" onclick="saveStaff()">Save Staff</button><button class="secondary" onclick="newStaff()">New</button><button class="secondary" onclick="generateStaffNo()">Generate Staff No</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Add / Edit Staff</h3>
+            <input id="staffId" type="hidden">
+            <div class="form-grid">
+              <div><label>Staff No (Auto-generated)</label><input id="staffNo" readonly placeholder="Auto-generated"></div>
+              <div><label>Role</label><select id="staffRole"><option>Teacher</option><option>Accountant</option><option>Administrator</option><option>Exam Officer</option></select></div>
+              <div><label>First Name</label><input id="staffFirst"></div>
+              <div><label>Middle Name</label><input id="staffMiddle"></div>
+              <div><label>Last Name</label><input id="staffLast"></div>
+              <div><label>Phone</label><input id="staffPhone"></div>
+              <div class="full"><label>Subjects (Hold Ctrl to select multiple)</label><select id="staffSubject" multiple style="height: 100px;"></select></div>
+              <div class="full"><label>Address</label><textarea id="staffAddress"></textarea></div>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>Staff Reports</h3><div class="table-wrap" id="staffTable"></div></div>
+        </div>
+      </div>
+
+      <div id="classes" class="page hide">
+        <div class="toolbar"><h2>Class Management</h2><div class="actions"><button class="primary" onclick="saveClass()">Save Class</button><button class="secondary" onclick="newClass()">New</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Create / Edit Class</h3>
+            <input id="classId" type="hidden">
+            <div class="form-grid">
+              <div><label>Class Name</label><input id="className"></div>
+              <div><label>Section</label><input id="classSection"></div>
+              <div class="full"><label>Class Teacher</label><select id="classTeacher"></select></div>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>Class Lists</h3><div class="table-wrap" id="classTable"></div></div>
+        </div>
+      </div>
+
+      <div id="subjects" class="page hide">
+        <div class="toolbar"><h2>Subject Management</h2><div class="actions"><button class="primary" onclick="saveSubject()">Save Subject</button><button class="secondary" onclick="newSubject()">New</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Add / Edit Subject</h3>
+            <input id="subjectId" type="hidden">
+            <div class="form-grid">
+              <div><label>Subject Name</label><input id="subjectName"></div>
+              <div><label>Code</label><input id="subjectCode"></div>
+              <div><label>Assign Class</label><select id="subjectClass"></select></div>
+              <div><label>Assign Teacher</label><select id="subjectTeacher"></select></div>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>Subjects and Assigned Teachers</h3><div class="table-wrap" id="subjectTable"></div></div>
+        </div>
+      </div>
+
+      <div id="scores" class="page hide">
+        <div class="toolbar"><h2>Result Management</h2><div class="actions"><button id="btnSingleEntry" class="primary" onclick="setScoreMode('single')">Single Entry</button><button id="btnBulkEntry" class="secondary" onclick="setScoreMode('bulk')">Bulk Entry</button><button id="btnApproveAll" class="secondary" onclick="publishResults()" style="display:none">Approve All Classes</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+
+        <!-- SINGLE ENTRY MODE -->
+        <div id="singleEntryPanel" class="grid">
+          <div class="panel span-4">
+            <h3>Score Entry</h3>
+            <div class="form-grid">
+              <div class="full"><label>Student</label><select id="scoreStudent"></select></div>
+              <div class="full"><label>Subject</label><select id="scoreSubject"></select></div>
+              <div><label>CA1 / 20</label><input id="scoreCa1" type="number" min="0" max="20" value="17" oninput="previewScore()"></div>
+              <div><label>CA2 / 20</label><input id="scoreCa2" type="number" min="0" max="20" value="18" oninput="previewScore()"></div>
+              <div><label>Exam / 60</label><input id="scoreExam" type="number" min="0" max="60" value="52" oninput="previewScore()"></div>
+              <div><label>Total</label><input id="scoreTotal" readonly></div>
+              <div><label>Grade</label><input id="scoreGrade" readonly></div>
+              <div class="full"><label>Remark</label><input id="scoreRemark" readonly></div>
+            </div>
+            <button class="primary" style="width:100%;margin-top:10px" onclick="saveScore()">Save Score</button>
+          </div>
+          <div class="panel span-8"><h3>Class Broadsheet / Position Ranking</h3><div class="table-wrap" id="scoreTable"></div></div>
+        </div>
+
+        <!-- APPROVAL PANEL (Exam Officer / Admin only) -->
+        <div id="approvalPanel" class="hide" style="margin-top:14px">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="margin:0" id="approvalPanelTitle">Class Approval Status</h3>
+              <span id="approvalTermLabel" style="font-size:.88em;color:#666"></span>
+            </div>
+            <div class="table-wrap" id="approvalTable"></div>
+          </div>
+        </div>
+
+        <!-- BULK ENTRY MODE -->
+        <div id="bulkEntryPanel" class="hide">
+          <div class="panel" style="margin-bottom:12px">
+            <h3>Bulk Score Entry</h3>
+            <div class="form-grid" style="max-width:600px">
+              <div><label>Class</label><select id="bulkClass" onchange="loadBulkEntry()"></select></div>
+              <div><label>Subject</label><select id="bulkSubject" onchange="loadBulkEntry()"></select></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="margin:0" id="bulkTableTitle">Select class and subject above</h3>
+              <button class="primary" onclick="saveBulkScores()">Save All Scores</button>
+            </div>
+            <div class="table-wrap" id="bulkEntryTable"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fees" class="page hide">
+        <div class="toolbar"><h2>Fee Management</h2><div class="actions"><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Fee and Payment Tracking</h3>
+            <div class="form-grid">
+              <div class="full">
+                <label>Search Student (Reg. No. or Name)</label>
+                <input id="feeSearch" type="text" placeholder="Type reg. no. or student name..." oninput="searchFeeStudent()" autocomplete="off">
+                <div id="feeSearchResults" style="border:1px solid #ddd;border-top:none;border-radius:0 0 6px 6px;max-height:180px;overflow-y:auto;display:none;background:#fff;position:relative;z-index:10;"></div>
+              </div>
+              <div id="feeStudentInfo" class="full" style="display:none;background:var(--surface,#f8f9fa);border-radius:6px;padding:10px 12px;font-size:.95em;">
+                <span id="feeStudentLabel" style="font-weight:600;"></span>
+                <button type="button" style="float:right;background:none;border:none;color:#888;cursor:pointer;font-size:1em;" onclick="clearFeeStudent()">✕ Clear</button>
+              </div>
+              <input type="hidden" id="feeStudent">
+              <div id="feeAmountFields" style="display:none;width:100%;">
+                <div class="form-grid" style="width:100%">
+                  <div>
+                    <label>Amount Due</label>
+                    <input id="feeDue" type="number" value="0">
+                    <div id="feeLabelInfo" style="font-size:.8em;color:#1565c0;margin-top:3px;"></div>
+                  </div>
+                  <div><label>Amount Paid</label><input id="feePaid" type="number" value="0"></div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="primary" onclick="saveFee()" style="display:none;" id="feeSubmitBtn">💾 Record Payment</button>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>Fee Payment Reports</h3><div class="table-wrap" id="feeTable"></div></div>
+        </div>
+
+        <!-- Fee Structure Section (admin/accountant only) -->
+        <div id="feeStructSection" style="display:none;">
+          <div class="grid" style="margin-top:0;">
+            <div class="panel span-4">
+              <h3>⚙️ Fee Structure Setup</h3>
+              <p style="font-size:.85em;color:#666;margin-bottom:10px">Define expected fees per class per term. These auto-fill "Amount Due" when a student is selected.</p>
+              <div class="form-grid">
+                <div class="full"><label>Class</label><select id="feeStructClass"></select></div>
+                <div><label>Term</label><input id="feeStructTerm" placeholder="e.g. First Term"></div>
+                <div><label>Session</label><input id="feeStructSession" placeholder="e.g. 2025/2026"></div>
+                <div class="full"><label>Fee Label</label><input id="feeStructLabel" placeholder="e.g. School Fees, Dev. Levy"></div>
+                <div class="full"><label>Amount (₦)</label><input id="feeStructAmount" type="number" placeholder="e.g. 25000"></div>
+              </div>
+              <button class="primary" onclick="saveFeeStructure()" style="margin-top:12px;width:100%">Save Fee Structure</button>
+            </div>
+            <div class="panel span-8">
+              <h3>Configured Fee Structures</h3>
+              <div class="table-wrap" id="feeStructTable"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="attendance" class="page hide">
+        <div class="toolbar"><h2>Attendance Management</h2><div class="actions"><button class="primary" onclick="saveAttendance()">Save Attendance</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Daily Attendance</h3>
+            <div class="form-grid">
+              <div class="full"><label>Student</label><select id="attendanceStudent"></select></div>
+              <div><label>Date</label><input id="attendanceDate" type="date"></div>
+              <div><label>Status</label><select id="attendanceStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>Attendance Reports</h3><div class="table-wrap" id="attendanceTable"></div></div>
+        </div>
+      </div>
+
+      <div id="users" class="page hide">
+        <div class="toolbar"><h2>User Management</h2><div class="actions"><button class="primary" onclick="saveUser()">Save User</button><button class="secondary" onclick="newUser()">New User</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Create User</h3>
+            <input id="userId" type="hidden">
+            <div class="form-grid">
+              <div><label>Username</label><input id="userName"></div>
+              <div><label>Password</label><input id="userPassword" type="password"></div>
+              <div class="full"><label>Role</label><select id="userRole"><option>Administrator</option><option>Teacher</option><option>Accountant</option><option>Parent</option><option>Student</option><option>Exam Officer</option></select></div>
+            </div>
+          </div>
+          <div class="panel span-8"><h3>System Users</h3><div class="table-wrap" id="userTable"></div></div>
+        </div>
+      </div>
+
+      <div id="settings" class="page hide">
+        <div class="toolbar"><h2>School Settings</h2><div class="actions"><button class="primary" onclick="saveSettings()">Save Settings</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="panel">
+          <div class="form-grid">
+            <div><label>School Name</label><input id="setSchoolName"></div>
+            <div><label>School Phone</label><input id="setPhone"></div>
+            <div><label>Session</label><input id="setSession"></div>
+            <div><label>Term</label><select id="setTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+            <div><label>Days Open</label><input id="setDaysOpen" type="number"></div>
+            <div><label>Next Term Begins</label><input id="setNextTerm" type="date"></div>
+            <div><label>Director Name</label><input id="setDirectorName" placeholder="e.g. Alhaji Musa Bello"></div>
+            <div><label>Director Phone</label><input id="setDirectorPhone" placeholder="e.g. 0801 234 5678"></div>
+            <div class="full"><label>School Email</label><input id="setEmail"></div>
+            <div class="full"><label>Address</label><textarea id="setAddress"></textarea></div>
+            <div class="full"><label>Principal Comment</label><textarea id="setPrincipalComment"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="activity" class="page hide">
+        <div class="toolbar"><h2>Activity Log</h2><div class="actions"><button class="secondary" onclick="renderActivityLog()">Refresh</button><button class="danger" onclick="clearActivityLog()">Clear Log</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="panel">
+          <div class="form-grid" style="margin-bottom:14px">
+            <div><label>Filter by User</label><select id="logFilterUser" onchange="renderActivityLog()"><option value="">All Users</option></select></div>
+            <div><label>Filter by Action</label><select id="logFilterAction" onchange="renderActivityLog()"><option value="">All Actions</option></select></div>
+            <div><label>Search Details</label><input id="logFilterSearch" oninput="renderActivityLog()" placeholder="Name, reg no, class…"></div>
+          </div>
+          <div class="table-wrap" id="activityLogTable"></div>
+        </div>
+      </div>
+
+      <div id="reports" class="page hide print-page">
+        <div class="toolbar"><h2>Reports</h2><div class="actions"><button class="secondary" onclick="printCurrentReport()">Print / PDF</button><button class="secondary" onclick="downloadCsv()">Download Excel CSV</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4 no-print">
+            <h3>Report Options</h3>
+            <div class="form-grid">
+              <div class="full"><label>Report Type</label><select id="reportType" onchange="renderReports()"><option>Student Report Card</option><option>Class Broadsheet</option><option>Academic Performance</option><option>Attendance Report</option><option>Fee Payment Report</option><option>Staff Report</option><option>Admission Report</option><option>Student ID Card</option><option>Class ID Cards (Bulk)</option><option>Certificate</option><option>Class List Report</option></select></div>
+              <div class="full"><label>Student</label><select id="reportStudent" onchange="renderReports()"></select></div>
+              <div class="full"><label>Class</label><select id="reportClass" onchange="renderReports()"></select></div>
+              <div class="full"><label>Session</label><select id="reportSession" onchange="renderReports()"></select></div>
+              <div class="full"><label>Term</label><select id="reportTerm" onchange="renderReports()"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+            </div>
+          </div>
+          <div class="panel span-8"><div id="reportOutput"></div></div>
+        </div>
+      </div>
+
+      <div id="portals" class="page hide">
+        <div class="toolbar"><h2>Parent / Student Portal</h2><div class="actions"><button class="primary" onclick="renderPortal()">Check Result</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>Online Result Checking</h3>
+            <label>Admission Number</label><input id="portalRegNo" value="MMS/2026/001">
+            <p class="hint" style="margin-top:10px">Parents and students can view published results, fees, and attendance using the admission number.</p>
+          </div>
+          <div class="panel span-8"><div id="portalOutput"></div></div>
+        </div>
+      </div>
+
+      <div id="tools" class="page hide">
+        <div class="toolbar"><h2>Calendar / Notifications / Backup</h2><div class="actions"><button class="primary" onclick="saveEvent()">Save Event</button><button class="secondary" onclick="backupData()">Backup</button><button class="danger" onclick="resetDemo()">Reset Demo</button><button class="secondary" onclick="showPage('dashboard')">Back</button></div></div>
+        <div class="grid">
+          <div class="panel span-4">
+            <h3>School Calendar Management</h3>
+            <div class="form-grid">
+              <div><label>Date</label><input id="eventDate" type="date"></div>
+              <div><label>Type</label><select id="eventType"><option>Academic</option><option>Exam</option><option>Fee</option><option>Holiday</option></select></div>
+              <div class="full"><label>Title</label><input id="eventTitle"></div>
+            </div>
+            <h3 style="margin-top:14px">Restore Backup</h3>
+            <input type="file" id="restoreFile" accept="application/json" onchange="restoreData(event)">
+          </div>
+          <div class="panel span-8">
+            <h3>SMS / Email Notifications</h3>
+            <div class="actions" style="margin-bottom:12px">
+              <button class="secondary" onclick="notifyParents()">Notify Parents</button>
+              <button class="secondary" onclick="notifyDebtors()">Notify Fee Debtors</button>
+            </div>
+            <div id="notificationOutput"></div>
+            <h3 style="margin-top:14px">Calendar</h3>
+            <div class="table-wrap" id="calendarTable"></div>
+          </div>
+        </div>
+      </div>
+      <!-- WEBSITE EDITOR SECTION -->
+      <div id="website" class="page hide">
+        <div class="toolbar">
+          <h2>Website Editor</h2>
+          <div class="actions">
+            <button class="primary" onclick="saveWebsite()">Save Changes</button>
+            <a href="index.html" target="_blank"><button class="secondary">Preview Site</button></a>
+            <button class="secondary" onclick="showPage('dashboard')">Back</button>
+          </div>
+        </div>
+
+        <!-- Hero Section Editor -->
+        <div class="panel" style="margin-bottom:16px">
+          <h3>Hero Section</h3>
+          <div class="form-grid">
+            <div><label>Eyebrow Badge Text</label><input id="webEyebrow"></div>
+            <div><label>Tagline (Sub-heading)</label><input id="webTagline"></div>
+            <div class="full"><label>Main Heading</label><input id="webHeading"></div>
+            <div class="full"><label>Description Paragraph</label><textarea id="webDescription" style="min-height:80px"></textarea></div>
+            <div class="full">
+              <label>Hero Image</label>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <img id="webHeroPreview" src="assets/image1.jpg" style="width:140px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #d8e0e8">
+                <div>
+                  <input type="file" id="webHeroFile" accept="image/*" style="width:auto" onchange="uploadWebImage(this,'hero','webHeroPreview','webHeroPath')">
+                  <div style="font-size:11px;color:#667486;margin-top:4px">Recommended: 900×600px or larger</div>
+                  <input type="hidden" id="webHeroPath">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery Editor -->
+        <div class="panel">
+          <h3>Gallery Images (5 Slides)</h3>
+          <div id="galleryEditorSlots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hide"></div>
+
+  <script>
+    const KEY = "madarkaci_sms_v2";
+    const API_URL = "/api/db"; // Wannan zai kira Vercel Serverless Function
+    const today = new Date().toISOString().slice(0, 10);
+    let currentUser = null;
+    let currentCsv = [];
+
+    const seed = {
+      settings: {
+        schoolName: "Madarkaci Model School",
+        address: "NO. 103 ALIYU ROAD, MADARKACI, OPP. INSTITUTE OF CHILD HEALTH, A.B.U-TIH ZARIA - KADUNA STATE",
+        email: "madarkacimodelschools@gmail.com",
+        phone: "",
+        session: "2025/2026",
+        term: "First Term",
+        daysOpen: 65,
+        nextTermBegins: "2026-01-12",
+        principalComment: "Approved. More effort is encouraged."
+      },
+      website: {
+        hero: {
+          eyebrow: "Excellence in Education",
+          heading: "Welcome to Madarkaci Model School",
+          tagline: "Learning for a Brighter Future",
+          description: "Nurturing minds, building character, and shaping the leaders of tomorrow through quality education and a modern school management platform.",
+          heroImage: "assets/image1.jpg"
+        },
+        gallery: [
+          { src: "assets/image2.jpg", caption: "Our School Campus" },
+          { src: "assets/image3.jpg", caption: "Classroom Learning" },
+          { src: "assets/image4.jpg", caption: "School Activities" },
+          { src: "assets/image5.jpg", caption: "Community & Events" },
+          { src: "assets/image6.jpg", caption: "Student Life" }
+        ]
+      },
+      users: [
+        { id: "u1", username: "admin", password: "admin123", role: "Administrator" },
+        { id: "u2", username: "teacher", password: "teacher", role: "Teacher" },
+        { id: "u3", username: "accountant", password: "account123", role: "Accountant" },
+        { id: "u4", username: "parent", password: "parent123", role: "Parent" },
+        { id: "u5", username: "student", password: "student123", role: "Student" },
+        { id: "u6", username: "exam_officer", password: "exam123", role: "Exam Officer" }
+      ],
+      classes: [
+        { id: "c1", name: "Nursery 1", section: "Nursery", teacherId: "s1" },
+        { id: "c2", name: "Primary 1", section: "Primary", teacherId: "s2" },
+        { id: "c3", name: "JSS 1 (Basic 7)", section: "Junior Secondary", teacherId: "s1" },
+        { id: "c4", name: "SS 1", section: "Senior Secondary", teacherId: "s3" },
+        { id: "c5", name: "Primary 2 (Basic 2)", section: "Primary", teacherId: "s2" },
+        { id: "c6", name: "Primary 4 (Basic 4)", section: "Primary", teacherId: "s1" },
+        { id: "c7", name: "Primary 5 (Basic 5)", section: "Primary", teacherId: "s2" },
+        { id: "c8", name: "JSS 2 (Basic 8)", section: "Junior Secondary", teacherId: "s2" }
+      ],
+      subjects: [
+        { id: "sub1", name: "Numeracy", code: "NUM", classId: "c3", teacherId: "s1" },
+        { id: "sub2", name: "Literacy", code: "LIT", classId: "c3", teacherId: "s1" },
+        { id: "sub3", name: "Islamic Religious Studies", code: "IRS", classId: "c3", teacherId: "s2" },
+        { id: "sub4", name: "Hausa Language", code: "HAU", classId: "c3", teacherId: "s2" },
+        { id: "sub5", name: "Further Mathematics", code: "FMATH", classId: "c4", teacherId: "s3" },
+        { id: "sub6", name: "Agricultural Science", code: "AGRIC", classId: "c4", teacherId: "s3" },
+        { id: "sub7", name: "Business Studies", code: "BUS", classId: "c3", teacherId: "s1" },
+        { id: "sub8", name: "Economics", code: "ECO", classId: "c4", teacherId: "s3" },
+        { id: "sub9", name: "Literature in English", code: "LITENG", classId: "c4", teacherId: "s2" },
+        { id: "sub10", name: "Marketing", code: "MKT", classId: "c4", teacherId: "s3" },
+        { id: "sub11", name: "Basic Technology", code: "BTECH", classId: "c3", teacherId: "s1" },
+        { id: "sub12", name: "Arabic Language", code: "ARB", classId: "c3", teacherId: "s2" },
+        { id: "sub13", name: "Vocational Studies", code: "VOC", classId: "c3", teacherId: "s1" },
+        { id: "sub14", name: "Accounting", code: "ACC", classId: "c4", teacherId: "s3" },
+        { id: "sub15", name: "Biology", code: "BIO", classId: "c4", teacherId: "s2" },
+        { id: "sub16", name: "Basic Science", code: "BSCI", classId: "c3", teacherId: "s1" }
+      ],
+      staff: [
+        { id: "s1", staffNo: "MMS/STF/001", firstName: "Amina", middleName: "", lastName: "Yusuf", role: "Teacher", phone: "08010000001", subjectIds: ["sub16", "sub1"], address: "Madarkaci" },
+        { id: "s2", staffNo: "MMS/STF/002", firstName: "Kabiru", middleName: "Muhammad", lastName: "Sani", role: "Teacher", phone: "08010000002", subjectIds: ["sub3", "sub4"], address: "Kano" },
+        { id: "s3", staffNo: "MMS/STF/003", firstName: "Maryam", middleName: "", lastName: "Ali", role: "Accountant", phone: "08010000003", subjectIds: ["sub14"], address: "Madarkaci" }
+      ],
+      students: [
+        { id: "st1", regNo: "MMS/2026/001", firstName: "Aisha", middleName: "", lastName: "Abdullahi", gender: "Female", classId: "c3", house: "Red", dob: "2013-05-12", religion: "Islam", lga: "Fagge", state: "Kano", parentName: "Malam Abdullahi", parentPhone: "08000000001", parentAddress: "Madarkaci, Kano", medical: "Fit", status: "Active", photo: "assets/school-image-2.jpg" },
+        { id: "st2", regNo: "MMS/2026/002", firstName: "Musa", middleName: "Ahmad", lastName: "Ibrahim", gender: "Male", classId: "c3", house: "Blue", dob: "2012-09-21", religion: "Islam", lga: "Fagge", state: "Kano", parentName: "Malam Ibrahim", parentPhone: "08000000002", parentAddress: "Madarkaci, Kano", medical: "Fit", status: "Active" },
+        { id: "st3", regNo: "MMS/2026/003", firstName: "Fatima", middleName: "", lastName: "Sani", gender: "Female", classId: "c3", house: "Green", dob: "2013-02-03", religion: "Islam", lga: "Gwale", state: "Kano", parentName: "Hajiya Sani", parentPhone: "08000000003", parentAddress: "Madarkaci, Kano", medical: "Fit", status: "Active" },
+        // Basic 4 Students
+        { id: "st4", regNo: "MMS/2026/004", firstName: "Buhari", middleName: "", lastName: "Zubairu", gender: "Male", classId: "c6", status: "Active" },
+        { id: "st5", regNo: "MMS/2026/005", firstName: "Kabir", middleName: "", lastName: "Abdulaziz", gender: "Male", classId: "c6", status: "Active" },
+        { id: "st6", regNo: "MMS/2026/006", firstName: "Alamin", middleName: "Yusuf", lastName: "Adam", gender: "Male", classId: "c6", status: "Active" },
+        { id: "st7", regNo: "MMS/2026/007", firstName: "Umar", middleName: "Faruk", lastName: "Sufiyan", gender: "Male", classId: "c6", status: "Active" },
+        { id: "st8", regNo: "MMS/2026/008", firstName: "Hauwa’u", middleName: "", lastName: "Isah", gender: "Female", classId: "c6", status: "Active" },
+        { id: "st9", regNo: "MMS/2026/009", firstName: "Muhamad", middleName: "", lastName: "Lawal", gender: "Male", classId: "c6", status: "Active" },
+        { id: "st10", regNo: "MMS/2026/010", firstName: "Hauwa’u", middleName: "", lastName: "Abdulganiyyu", gender: "Female", classId: "c6", status: "Active" },
+        { id: "st11", regNo: "MMS/2026/011", firstName: "Zainab", middleName: "", lastName: "Mustapha", gender: "Female", classId: "c6", status: "Active" },
+        // Basic 2 Students
+        { id: "st12", regNo: "MMS/2026/012", firstName: "Aisha", middleName: "Aliyu", lastName: "Ja’afar", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st13", regNo: "MMS/2026/013", firstName: "Abu-Sufyan", middleName: "", lastName: "Abdulkarim", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st14", regNo: "MMS/2026/014", firstName: "Hafsat", middleName: "", lastName: "Hashim", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st15", regNo: "MMS/2026/015", firstName: "Abubakar", middleName: "Sadiq", lastName: "Ibrahim", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st16", regNo: "MMS/2026/016", firstName: "Ramlat", middleName: "Yakubu", lastName: "Abubakar", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st17", regNo: "MMS/2026/017", firstName: "Abdulmalik", middleName: "Aminu", lastName: "Gambo", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st18", regNo: "MMS/2026/018", firstName: "Isah", middleName: "", lastName: "Zakariyya", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st19", regNo: "MMS/2026/019", firstName: "Abdulhalim", middleName: "Aliyu", lastName: "Gibril", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st20", regNo: "MMS/2026/020", firstName: "Safarau", middleName: "", lastName: "Abdulkarim", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st21", regNo: "MMS/2026/021", firstName: "Yusuf", middleName: "", lastName: "Khalil", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st22", regNo: "MMS/2026/022", firstName: "Muhammed", middleName: "Ismail", lastName: "Danbaba", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st23", regNo: "MMS/2026/023", firstName: "Fatima", middleName: "Yusuf", lastName: "Adam", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st24", regNo: "MMS/2026/024", firstName: "Abdullahi", middleName: "", lastName: "Usman", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st25", regNo: "MMS/2026/025", firstName: "Aisha", middleName: "", lastName: "Hawal", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st26", regNo: "MMS/2026/026", firstName: "Adam", middleName: "", lastName: "Abdulkadir", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st27", regNo: "MMS/2026/027", firstName: "Ishaq", middleName: "", lastName: "Abdurrahman", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st28", regNo: "MMS/2026/028", firstName: "Hassana", middleName: "Idris", lastName: "Musa", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st29", regNo: "MMS/2026/029", firstName: "Aliyu", middleName: "Haidar", lastName: "Ishaq", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st30", regNo: "MMS/2026/030", firstName: "Muhammed", middleName: "Adnan", lastName: "Dalhat", gender: "Male", classId: "c5", status: "Active" },
+        { id: "st31", regNo: "MMS/2026/031", firstName: "Salamatu", middleName: "Ilyasu", lastName: "Sani", gender: "Female", classId: "c5", status: "Active" },
+        { id: "st32", regNo: "MMS/2026/032", firstName: "Abdullahi", middleName: "", lastName: "Aminu", gender: "Male", classId: "c5", status: "Active" },
+        // Basic 5 Students
+        { id: "st33", regNo: "MMS/2026/033", firstName: "Ahmad", middleName: "M.", lastName: "Sani", gender: "Male", classId: "c7", status: "Active" },
+        { id: "st34", regNo: "MMS/2026/034", firstName: "Abdulkadir", middleName: "", lastName: "Mustapha", gender: "Male", classId: "c7", status: "Active" },
+        { id: "st35", regNo: "MMS/2026/035", firstName: "Khadija", middleName: "Dauda", lastName: "Yusuf", gender: "Female", classId: "c7", status: "Active" },
+        { id: "st36", regNo: "MMS/2026/036", firstName: "Khadija", middleName: "", lastName: "Abdulkadir", gender: "Female", classId: "c7", status: "Active" },
+        // Basic 7 Students
+        { id: "st37", regNo: "MMS/2026/037", firstName: "Abu", middleName: "sufyan", lastName: "Iliyasu sani", gender: "Male", classId: "c3", status: "Active" },
+        { id: "st38", regNo: "MMS/2026/038", firstName: "Ahmad", middleName: "", lastName: "sadiq", gender: "Male", classId: "c3", status: "Active" },
+        { id: "st39", regNo: "MMS/2026/039", firstName: "Umar", middleName: "M", lastName: "Bello", gender: "Male", classId: "c3", status: "Active" },
+        { id: "st40", regNo: "MMS/2026/040", firstName: "fatima", middleName: "Ismail", lastName: "danbaba", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st41", regNo: "MMS/2026/041", firstName: "salbiyya", middleName: "", lastName: "Abdulaziz", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st42", regNo: "MMS/2026/042", firstName: "Humaida", middleName: "", lastName: "Ibrahim", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st43", regNo: "MMS/2026/043", firstName: "Nusaiba", middleName: "", lastName: "Ibrahim", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st44", regNo: "MMS/2026/044", firstName: "khadija", middleName: "", lastName: "shehu", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st45", regNo: "MMS/2026/045", firstName: "Aisha", middleName: "Aliyu", lastName: "Jibril", gender: "Female", classId: "c3", status: "Active" },
+        { id: "st46", regNo: "MMS/2026/046", firstName: "Amina", middleName: "Yusuf", lastName: "Jibril", gender: "Female", classId: "c3", status: "Active" },
+        // Basic 8 Students
+        { id: "st47", regNo: "MMS/2026/047", firstName: "Abubakar", middleName: "", lastName: "Abdulkadir", gender: "Male", classId: "c8", status: "Active" },
+        { id: "st48", regNo: "MMS/2026/048", firstName: "Ahmad", middleName: "", lastName: "Abubakar", gender: "Male", classId: "c8", status: "Active" },
+        { id: "st49", regNo: "MMS/2026/049", firstName: "Bilal", middleName: "", lastName: "Abubakar", gender: "Male", classId: "c8", status: "Active" },
+        { id: "st50", regNo: "MMS/2026/050", firstName: "Khalid", middleName: "", lastName: "Hashim", gender: "Male", classId: "c8", status: "Active" },
+        { id: "st51", regNo: "MMS/2026/051", firstName: "fatima", middleName: "Ibrahim", lastName: "Kusfa", gender: "Female", classId: "c8", status: "Active" },
+        { id: "st52", regNo: "MMS/2026/052", firstName: "Maryam", middleName: "D", lastName: "Yusuf", gender: "Female", classId: "c8", status: "Active" },
+        { id: "st53", regNo: "MMS/2026/053", firstName: "firdausi", middleName: "", lastName: "Lawal", gender: "Female", classId: "c8", status: "Active" },
+        { id: "st54", regNo: "MMS/2026/054", firstName: "fatima", middleName: "", lastName: "Isah", gender: "Female", classId: "c8", status: "Active" },
+        { id: "st55", regNo: "MMS/2026/055", firstName: "Mabruka", middleName: "Ahmad", lastName: "Nuhu", gender: "Female", classId: "c8", status: "Active" },
+        { id: "st56", regNo: "MMS/2026/056", firstName: "Ahmad", middleName: "M", lastName: "Malik", gender: "Male", classId: "c8", status: "Active" }
+      ],
+      scores: [],
+      fees: [
+        { id: "f1", studentId: "st1", amountDue: 25000, amountPaid: 25000, date: "2025-10-15" },
+        { id: "f2", studentId: "st2", amountDue: 25000, amountPaid: 10000, date: "2025-10-20" },
+        { id: "f3", studentId: "st3", amountDue: 25000, amountPaid: 0, date: "" }
+      ],
+      attendance: [
+        { id: "a1", studentId: "st1", date: today, status: "Present" },
+        { id: "a2", studentId: "st2", date: today, status: "Late" },
+        { id: "a3", studentId: "st3", date: today, status: "Present" }
+      ],
+      events: [
+        { id: "e1", date: "2026-01-12", type: "Academic", title: "Next term begins" }
+      ],
+      published: true
+    };
+
+    seed.students.forEach((student, index) => {
+      seed.subjects.filter((subject) => subject.classId === student.classId).slice(0, 6).forEach((subject) => {
+        const base = [87, 68, 77][index];
+        const ca = Math.min(40, Math.round(base * .4));
+        const exam = base - ca;
+        const grade = gradeFor(base);
+        seed.scores.push({ id: id(), studentId: student.id, subjectId: subject.id, ca, exam, total: base, grade: grade.grade, remark: grade.remark, approved: true });
+      });
+    });
+
+    let db = null; // Will be loaded from server
+    let dbLoaded = false;
+
+    function id() { return "id" + Math.random().toString(36).slice(2, 10); }
+
+    async function fetchWithRetry(url, retries = 5, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url);
+          if (response.ok) return response;
+        } catch (err) {
+          if (i < retries - 1) {
+            await new Promise(res => setTimeout(res, delay));
+          }
+        }
+      }
+      return null;
+    }
+    
+    async function load() {
+      try {
+        const response = await fetchWithRetry(API_URL);
+        if (response) {
+          const serverData = await response.json();
+          // Only use server data if it's a real database (has the expected structure)
+          if (serverData && serverData.students) {
+            db = serverData;
+            dbLoaded = true;
+            // Migrate existing scores that have no term/session tag
+            const defaultTerm = db.settings?.term || "First Term";
+            const defaultSession = db.settings?.session || "2025/2026";
+            db.scores.forEach(sc => {
+              if (!sc.term) sc.term = defaultTerm;
+              if (!sc.session) sc.session = defaultSession;
+            });
+            if (!db.classApprovals) db.classApprovals = [];
+            if (!db.auditLog) db.auditLog = [];
+            if (!db.feeStructure) db.feeStructure = [];
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load from API.", err);
+      }
+
+      // Only fall back to seed if server truly has no data yet (first run)
+      if (!db) {
+        console.warn("No server data found. Initializing with seed data.");
+        db = seed;
+        dbLoaded = true;
+      }
+
+      // Check for existing session or auto-login credentials
+      const savedUser = localStorage.getItem("mms_user");
+      const autoRole = getUrlParameter('role');
+      const autoUser = getUrlParameter('username');
+      const autoPass = getUrlParameter('password');
+      const view = getUrlParameter('view');
+
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        document.getElementById("activeUser").textContent = `${currentUser.role}: ${currentUser.username}`;
+        showPage(currentUser.role === "Teacher" ? "scores" : "dashboard");
+      } else if (autoRole && autoUser && autoPass) {
+        document.getElementById("loginRole").value = autoRole;
+        document.getElementById("loginUsername").value = autoUser;
+        document.getElementById("loginPassword").value = autoPass;
+        doLogin();
+      } else {
+        // Setup login page if no session found
+        if (autoRole) document.getElementById("loginRole").value = autoRole;
+        if (view === 'portal') {
+          const roleSelect = document.getElementById("loginRole");
+          for (let i = roleSelect.options.length - 1; i >= 0; i--) {
+            const val = roleSelect.options[i].text;
+            if (val !== 'Student' && val !== 'Parent') roleSelect.remove(i);
+          }
+          roleSelect.value = "Student";
+        }
+        showPage("login");
+      }
+      renderAll();
+    }
+
+    function logActivity(action, details) {
+      if (!db.auditLog) db.auditLog = [];
+      db.auditLog.unshift({
+        id: id(),
+        timestamp: new Date().toISOString(),
+        username: currentUser?.username || "System",
+        role: currentUser?.role || "System",
+        action,
+        details: details || ""
+      });
+      if (db.auditLog.length > 1000) db.auditLog = db.auditLog.slice(0, 1000);
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(db) }).catch(() => {});
+    }
+
+    async function save() {
+      const toastEl = document.getElementById("toast");
+      toast("Saving changes to server...");
+      
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (!response.ok) throw new Error("Server storage failed");
+        toast("Data saved successfully");
+      } catch (err) {
+        console.error("Save error:", err);
+        toast("Error: Could not save to server!");
+      }
+      renderAll();
+    }
+    function money(value) { return Number(value || 0).toLocaleString(); }
+    function fullName(item) { return [item.firstName, item.middleName, item.lastName].filter(Boolean).join(" ").trim(); }
+    function cls(id) { return db.classes.find((item) => item.id === id) || { name: "Unassigned", section: "" }; }
+    function subject(id) { return db.subjects.find((item) => item.id === id) || { name: "Unknown", code: "" }; }
+    function student(id) { return db.students.find((item) => item.id === id) || null; }
+    function staff(id) { return db.staff.find((item) => item.id === id) || { firstName: "", lastName: "Unassigned" }; }
+    function esc(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c])); }
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.remove("hide");
+      setTimeout(() => el.classList.add("hide"), 2200);
+    }
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => document.getElementById("studentPhotoPreview").innerHTML = `<img src="${reader.result}" style="width:100%;height:100%;object-fit:cover">`;
+      reader.readAsDataURL(file);
+    }
+    function gradeFor(total) {
+      total = Math.max(0, Math.min(100, Number(total || 0)));
+      if (total >= 70) return { grade: "A", remark: "Excellent" };
+      if (total >= 60) return { grade: "B", remark: "Very Good" };
+      if (total >= 50) return { grade: "C", remark: "Good" };
+      if (total >= 45) return { grade: "D", remark: "Pass" };
+      if (total >= 40) return { grade: "E", remark: "Fair" };
+      return { grade: "F", remark: "Fail" };
+    }
+
+    function table(headers, rows) {
+      currentCsv = [headers, ...rows.map((row) => row.map((cell) => String(cell).replace(/<[^>]*>/g, "")))];
+      return `<table><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</table>`;
+    }
+
+    function options(items, selected, label = "name") {
+      return items.map((item) => `<option value="${item.id}" ${item.id === selected ? "selected" : ""}>${esc(typeof label === "function" ? label(item) : item[label])}</option>`).join("");
+    }
+
+    function showPage(idName) {
+      document.querySelectorAll(".page").forEach((page) => {
+        if (page.id !== idName) page.classList.add("hide");
+      });
+      const buttons = document.querySelectorAll("nav button");
+      buttons.forEach((button) => {
+        const isActive = button.dataset.section === idName;
+        button.classList.toggle("active", isActive);
+        if (isActive) {
+          document.getElementById("breadcrumb").textContent = idName === "login" ? "" : "| " + button.textContent;
+        }
+      });
+      const targetPage = document.getElementById(idName);
+      if (targetPage) targetPage.classList.remove("hide");
+      renderAll();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("nav");
+      const role = currentUser ? currentUser.role : null;
+      
+      const permissions = {
+        "Administrator": ["dashboard", "students", "staff", "classes", "subjects", "scores", "fees", "attendance", "users", "settings", "reports", "portals", "tools", "website"],
+        "Teacher": ["scores", "attendance", "reports"],
+        "Exam Officer": ["dashboard", "students", "staff", "classes", "subjects", "scores", "attendance", "reports"],
+        "Accountant": ["dashboard", "students", "fees", "reports"],
+        "Student": ["dashboard", "portals", "reports"],
+        "Parent": ["dashboard", "portals", "reports"]
+      };
+
+      nav.querySelectorAll("button").forEach(btn => {
+        const section = btn.dataset.section;
+        if (section === "login") {
+          btn.classList.toggle("hide", currentUser !== null);
+          return;
+        }
+        if (!currentUser) {
+          btn.classList.add("hide");
+          return;
+        }
+        const allowed = permissions[role] || ["dashboard"];
+        btn.classList.toggle("hide", !allowed.includes(section));
+      });
+    }
+
+    // Function to parse URL parameters
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    };
+
+
+
+    document.querySelectorAll("nav button").forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.section));
+    });
+
+    function doLogin() {
+      const role = document.getElementById("loginRole").value;
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!username || !password) {
+        return toast("Username da password ya kamata a sanya.");
+      }
+
+      let user = null;
+      const lowerUser = username.toLowerCase();
+
+      // 1. Check generic users (case-insensitive)
+      user = db.users.find((u) => u.username.toLowerCase() === lowerUser && u.password === password && u.role === role);
+
+      // 2. Check Special ID Logins if not found above
+      if (!user) {
+        if (role === "Student") {
+          const s = db.students.find((s) => s.regNo.toLowerCase() === lowerUser);
+          if (s && password === "student123") {
+            user = { id: s.id, username: s.regNo, role: "Student", studentId: s.id };
+          }
+        } else if (role === "Parent") {
+          const s = db.students.find((s) => s.parentPhone === username);
+          if (s && password === "parent123") {
+            user = { id: s.id, username: s.parentPhone, role: "Parent", studentId: s.id };
+          }
+        } else if (["Teacher", "Accountant", "Exam Officer"].includes(role)) {
+          const s = db.staff.find((s) => s.staffNo.toLowerCase() === lowerUser && s.role === role);
+          if (s) {
+            const demoPass = role === "Teacher" ? "teacher" : (role === "Accountant" ? "account123" : "exam123");
+            if (password === demoPass) {
+              user = { id: s.id, username: fullName(s), role: role, staffId: s.id };
+            }
+          }
+        }
+      }
+
+      if (!user) return toast("Login failed. Duba Username/ID ko Password.");
+
+       currentUser = user;
+       localStorage.setItem("mms_user", JSON.stringify(user));
+       document.getElementById("activeUser").textContent = `${user.role}: ${user.username}`;
+       logActivity("Login", `Logged in as ${user.role}`);
+       toast("Login successful");
+       showPage(user.role === "Teacher" ? "scores" : "dashboard");
+     }
+     function logout() {
+       logActivity("Logout", "Logged out");
+       currentUser = null;
+       localStorage.removeItem("mms_user");
+       document.getElementById("activeUser").textContent = "Not logged in";
+       document.getElementById("breadcrumb").textContent = "";
+       showPage("login");
+     }
+     function recoverPassword() {
+       const username = document.getElementById("loginUsername").value.trim();
+       const user = db.users.find((item) => item.username === username);
+       toast(user ? `Recovery hint: password is ${user.password}` : "User not found");
+     }
+
+    function renderDashboard() {
+      document.getElementById("schoolTitle").textContent = db.settings.schoolName;
+      document.getElementById("sessionLabel").textContent = `${db.settings.session} | ${db.settings.term} | Days Open: ${db.settings.daysOpen}`;
+
+      const role = currentUser?.role || "Guest";
+      document.getElementById("dashboardTitle").textContent = `${role} Dashboard`;
+
+      const content = document.getElementById("dashboardContent");
+      if (!content) return;
+
+      // ── helpers ──────────────────────────────────────────────
+      const navBtn = (icon, label, sub, page) =>
+        `<div onclick="showPage('${page}')" style="cursor:pointer;background:#fff;border:1.5px solid #e0e8f4;border-radius:12px;padding:18px 12px;text-align:center;transition:box-shadow .15s;box-shadow:0 1px 4px rgba(0,0,0,.06)" onmouseover="this.style.boxShadow='0 4px 16px rgba(21,101,192,.15)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.06)'">
+          <div style="font-size:2em;margin-bottom:6px">${icon}</div>
+          <div style="font-weight:700;font-size:.93em;color:#1565c0">${label}</div>
+          ${sub ? `<div style="font-size:.78em;color:#888;margin-top:2px">${sub}</div>` : ""}
+        </div>`;
+
+      const statCard = (icon, label, value, color) =>
+        `<div style="background:#fff;border-radius:12px;padding:20px 18px;border-top:4px solid ${color};box-shadow:0 1px 6px rgba(0,0,0,.07);flex:1;min-width:150px">
+          <div style="font-size:1.6em;margin-bottom:4px">${icon}</div>
+          <div style="font-size:26px;font-weight:800;color:#222">${value}</div>
+          <div style="font-size:.82em;color:#777;font-weight:600;margin-top:2px">${label}</div>
+        </div>`;
+
+      const banner = (gradient, initials, name, sub) =>
+        `<div style="background:${gradient};border-radius:14px;padding:24px 28px;display:flex;align-items:center;gap:20px;margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
+          <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:1.8em;font-weight:800;color:#fff;flex-shrink:0">${initials}</div>
+          <div>
+            <div style="font-size:1.35em;font-weight:800;color:#fff">${name}</div>
+            <div style="color:rgba(255,255,255,.85);font-size:.9em;margin-top:3px">${sub}</div>
+          </div>
+        </div>`;
+
+      const navGrid = (items) =>
+        `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:18px">${items.join("")}</div>`;
+
+      const statRow = (cards) =>
+        `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px">${cards.join("")}</div>`;
+
+      const panel = (title, body, span) =>
+        `<div class="panel${span ? " "+span : ""}" style="margin-bottom:0"><h3 style="margin-bottom:10px">${title}</h3>${body}</div>`;
+
+      const twoCol = (a, b) =>
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">${a}${b}</div>`;
+
+      // ── ADMINISTRATOR ────────────────────────────────────────
+      if (role === "Administrator") {
+        const totalFeeBalance = db.fees.reduce((s, f) => s + Math.max(0, f.amountDue - f.amountPaid), 0);
+        const approvedScores = db.scores.filter(sc => sc.approved).length;
+        const recentStudentRows = db.students.slice(-5).reverse().map(s => [esc(s.regNo), esc(fullName(s)), esc(cls(s.classId).name)]);
+        const recentLogs = (db.auditLog || []).slice(0, 6).map(l => {
+          const d = new Date(l.timestamp); const ts = isNaN(d) ? "—" : `${d.toLocaleDateString()} ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+          return [esc(ts), esc(l.username), `<span style="font-weight:600;color:#1565c0">${esc(l.action)}</span>`];
+        });
+        content.innerHTML =
+          banner("linear-gradient(135deg,#1565c0 0%,#1976d2 60%,#42a5f5 100%)", "⚙", `Welcome, ${esc(currentUser.username)}`, `${esc(db.settings.schoolName)} · ${esc(db.settings.term)}, ${esc(db.settings.session)}`) +
+          statRow([
+            statCard("👥", "Total Students", db.students.length, "#1565c0"),
+            statCard("👨‍🏫", "Total Staff", db.staff.length, "#388e3c"),
+            statCard("🏫", "Classes", db.classes.length, "#f9a825"),
+            statCard("📚", "Subjects", db.subjects.length, "#7b1fa2"),
+            statCard("✅", "Approved Scores", approvedScores, "#388e3c"),
+            statCard("💰", "Fee Balance", money(totalFeeBalance), "#c62828"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("👥","Students","Manage records","students"),
+            navBtn("👨‍🏫","Staff","Manage staff","staff"),
+            navBtn("🏫","Classes","Classes & sections","classes"),
+            navBtn("📚","Subjects","Subject list","subjects"),
+            navBtn("✍️","Scores","Enter & approve","scores"),
+            navBtn("💳","Fees","Payments & balance","fees"),
+            navBtn("📅","Attendance","Daily marking","attendance"),
+            navBtn("📋","Reports","Print & download","reports"),
+            navBtn("👤","Users","Login accounts","users"),
+            navBtn("⚙️","Settings","School settings","settings"),
+            navBtn("🗓","Calendar","Events & backup","tools"),
+            navBtn("🔍","Activity Log","Audit trail","activity"),
+          ]) +
+          twoCol(
+            panel("Recent Students", recentStudentRows.length ? table(["Reg No","Name","Class"], recentStudentRows) : "<p class='hint'>No students yet.</p>"),
+            panel("Recent Activity", recentLogs.length ? table(["Time","User","Action"], recentLogs) : "<p class='hint'>No activity logged yet.</p>")
+          );
+        return;
+      }
+
+      // ── TEACHER ─────────────────────────────────────────────
+      if (role === "Teacher") {
+        const staffId = currentUser?.staffId;
+        const staffMember = staffId ? db.staff.find(s => s.id === staffId) : null;
+        const mySubjects = staffId ? db.subjects.filter(s => s.teacherId === staffId) : [];
+        const myClassIds = [...new Set(mySubjects.map(s => s.classId))];
+        const myClasses = db.classes.filter(c => myClassIds.includes(c.id));
+        const myScores = db.scores.filter(sc => mySubjects.some(s => s.id === sc.subjectId));
+        const pending = myScores.filter(sc => !sc.approved).length;
+
+        const subjectRows = mySubjects.map(s => [esc(s.name), esc(cls(s.classId).name)]);
+        const classRows = myClasses.map(c => [esc(c.name), db.students.filter(s => s.classId === c.id).length + " students"]);
+
+        content.innerHTML =
+          banner("linear-gradient(135deg,#2e7d32 0%,#388e3c 60%,#66bb6a 100%)", "👩‍🏫", `Welcome, ${esc(staffMember ? fullName(staffMember) : currentUser.username)}`, `Teacher · ${esc(db.settings.term)}, ${esc(db.settings.session)}`) +
+          statRow([
+            statCard("📚", "My Subjects", mySubjects.length, "#2e7d32"),
+            statCard("🏫", "My Classes", myClasses.length, "#1565c0"),
+            statCard("✍️", "Scores Entered", myScores.length, "#f9a825"),
+            statCard("⏳", "Pending Approval", pending, pending > 0 ? "#c62828" : "#388e3c"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("✍️","Enter Scores","Record results","scores"),
+            navBtn("📅","Attendance","Mark daily","attendance"),
+            navBtn("📋","Reports","View & print","reports"),
+          ]) +
+          twoCol(
+            panel("My Subjects", subjectRows.length ? table(["Subject","Class"], subjectRows) : "<p class='hint'>No subjects assigned yet.</p>"),
+            panel("My Classes", classRows.length ? table(["Class","Students"], classRows) : "<p class='hint'>No classes assigned yet.</p>")
+          );
+        return;
+      }
+
+      // ── EXAM OFFICER ─────────────────────────────────────────
+      if (role === "Exam Officer") {
+        const totalScores = db.scores.length;
+        const term = db.settings.term, session = db.settings.session;
+        const approvals = db.classApprovals || [];
+        const approvedClasses = approvals.filter(a => a.term === term && a.session === session && a.approved).length;
+        const pendingClasses = db.classes.length - approvedClasses;
+
+        const classStatusRows = db.classes.map(c => {
+          const approved = approvals.some(a => a.classId === c.id && a.term === term && a.session === session && a.approved);
+          const stuCount = db.students.filter(s => s.classId === c.id).length;
+          const scCount = db.scores.filter(sc => {
+            const stu = db.students.find(st => st.id === sc.studentId);
+            return stu && stu.classId === c.id && sc.term === term && sc.session === session;
+          }).length;
+          return [esc(c.name), stuCount, scCount, approved ? '<span class="pill">✓ Approved</span>' : '<span class="pill warn">Pending</span>'];
+        });
+
+        content.innerHTML =
+          banner("linear-gradient(135deg,#6a1b9a 0%,#8e24aa 60%,#ba68c8 100%)", "🔍", `Exam Officer Dashboard`, `${esc(db.settings.schoolName)} · ${esc(term)}, ${esc(session)}`) +
+          statRow([
+            statCard("🏫", "Total Classes", db.classes.length, "#6a1b9a"),
+            statCard("✅", "Approved Classes", approvedClasses, "#2e7d32"),
+            statCard("⏳", "Pending Approval", pendingClasses, pendingClasses > 0 ? "#c62828" : "#388e3c"),
+            statCard("📝", "Total Scores", totalScores, "#1565c0"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("✍️","Scores","Enter & approve","scores"),
+            navBtn("📋","Reports","Broadsheet & cards","reports"),
+          ]) +
+          panel("Class Approval Status — " + term + " " + session,
+            classStatusRows.length ? table(["Class","Students","Scores Entered","Status"], classStatusRows) : "<p class='hint'>No classes found.</p>");
+        return;
+      }
+
+      // ── ACCOUNTANT ───────────────────────────────────────────
+      if (role === "Accountant") {
+        const totalDue = db.fees.reduce((s, f) => s + (f.amountDue || 0), 0);
+        const totalPaid = db.fees.reduce((s, f) => s + (f.amountPaid || 0), 0);
+        const totalBalance = totalDue - totalPaid;
+        const studentsWithBalance = db.fees.filter(f => f.amountDue > f.amountPaid).length;
+        const recentFees = [...db.fees].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 8).map(f => {
+          const s = student(f.studentId);
+          return [esc(s ? fullName(s) : "Unknown"), money(f.amountPaid), money(Math.max(0, f.amountDue - f.amountPaid)), esc(f.date || "—")];
+        });
+
+        content.innerHTML =
+          banner("linear-gradient(135deg,#e65100 0%,#f57c00 60%,#ffb74d 100%)", "💳", `Accounts Dashboard`, `${esc(db.settings.schoolName)} · ${esc(db.settings.term)}, ${esc(db.settings.session)}`) +
+          statRow([
+            statCard("💰", "Total Expected", money(totalDue), "#e65100"),
+            statCard("✅", "Total Collected", money(totalPaid), "#2e7d32"),
+            statCard("🔴", "Outstanding Balance", money(totalBalance), "#c62828"),
+            statCard("👥", "Students with Balance", studentsWithBalance, "#f9a825"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("💳","Fee Management","Record payments","fees"),
+            navBtn("📋","Reports","Fee reports","reports"),
+            navBtn("👥","Students","Student list","students"),
+          ]) +
+          panel("Recent Fee Payments", recentFees.length ? table(["Student","Paid","Balance","Date"], recentFees) : "<p class='hint'>No fee records yet.</p>");
+        return;
+      }
+
+      // ── STUDENT ──────────────────────────────────────────────
+      if (role === "Student") {
+        const firstStudent = db.students[0];
+        if (!firstStudent) { content.innerHTML = "<p class='hint' style='padding:40px'>No student record linked to this account.</p>"; return; }
+        const myStudentScores = db.scores.filter(sc => sc.studentId === firstStudent.id);
+        const avg = myStudentScores.length ? (myStudentScores.reduce((s, sc) => s + sc.total, 0) / myStudentScores.length).toFixed(1) : "—";
+        const presentDays = db.attendance.filter(a => a.studentId === firstStudent.id && a.status === "Present").length;
+        const myFee = db.fees.find(f => f.studentId === firstStudent.id);
+        const balance = myFee ? Math.max(0, myFee.amountDue - myFee.amountPaid) : 0;
+        const recentScoreRows = myStudentScores.slice(-6).reverse().map(sc => [esc(subject(sc.subjectId).name), sc.ca, sc.exam, sc.total, `<span class="pill${sc.total < 40 ? " bad" : ""}">${esc(sc.grade)}</span>`]);
+
+        content.innerHTML =
+          banner("linear-gradient(135deg,#00695c 0%,#00897b 60%,#4db6ac 100%)", "🎓", `Welcome, ${esc(firstStudent.firstName)}`, `${esc(cls(firstStudent.classId).name)} · ${esc(db.settings.term)}, ${esc(db.settings.session)}`) +
+          statRow([
+            statCard("🏫", "My Class", esc(cls(firstStudent.classId).name), "#00695c"),
+            statCard("📊", "My Average", avg, "#1565c0"),
+            statCard("📅", "Days Present", presentDays, "#2e7d32"),
+            statCard("💰", "Fee Balance", money(balance), balance > 0 ? "#c62828" : "#2e7d32"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("🔍","Check Result","View full result","portals"),
+            navBtn("📋","Reports","Print report card","reports"),
+            navBtn("💳","Fee Status","View fee record","fees"),
+          ]) +
+          panel("My Recent Scores", recentScoreRows.length ? table(["Subject","CA","Exam","Total","Grade"], recentScoreRows) : "<p class='hint'>No scores recorded yet.</p>");
+        return;
+      }
+
+      // ── PARENT ───────────────────────────────────────────────
+      if (role === "Parent") {
+        const child = db.students[0];
+        if (!child) { content.innerHTML = "<p class='hint' style='padding:40px'>No child record linked to this account.</p>"; return; }
+        const childScores = db.scores.filter(sc => sc.studentId === child.id);
+        const avg = childScores.length ? (childScores.reduce((s, sc) => s + sc.total, 0) / childScores.length).toFixed(1) : "—";
+        const presentDays = db.attendance.filter(a => a.studentId === child.id && a.status === "Present").length;
+        const childFee = db.fees.find(f => f.studentId === child.id);
+        const balance = childFee ? Math.max(0, childFee.amountDue - childFee.amountPaid) : 0;
+        const scoreRows = childScores.slice(-6).reverse().map(sc => [esc(subject(sc.subjectId).name), sc.ca, sc.exam, sc.total, `<span class="pill${sc.total < 40 ? " bad" : ""}">${esc(sc.grade)}</span>`]);
+
+        content.innerHTML =
+          banner("linear-gradient(135deg,#283593 0%,#3949ab 60%,#7986cb 100%)", "👪", `Welcome, Parent`, `Child: ${esc(fullName(child))} · ${esc(cls(child.classId).name)}`) +
+          statRow([
+            statCard("🏫", "Child's Class", esc(cls(child.classId).name), "#283593"),
+            statCard("📊", "Current Average", avg, "#1565c0"),
+            statCard("📅", "Days Present", presentDays, "#2e7d32"),
+            statCard("💰", "Fee Balance", money(balance), balance > 0 ? "#c62828" : "#2e7d32"),
+          ]) +
+          `<h4 style="margin:0 0 10px;color:#555;font-weight:700;font-size:.88em;text-transform:uppercase;letter-spacing:.5px">Quick Access</h4>` +
+          navGrid([
+            navBtn("🔍","Check Result","View child's result","portals"),
+            navBtn("💳","Fee Status","Fee details","fees"),
+            navBtn("📅","Attendance","Attendance record","attendance"),
+          ]) +
+          panel("Child's Recent Scores", scoreRows.length ? table(["Subject","CA","Exam","Total","Grade"], scoreRows) : "<p class='hint'>No scores available yet.</p>");
+        return;
+      }
+
+      content.innerHTML = `<p class='hint' style='padding:40px;text-align:center'>Please log in to access your dashboard.</p>`;
+    }
+
+    function studentSummaryForPortal() {
+      const firstStudent = db.students[0];
+      if (!firstStudent) return { student: null, total: 0, average: 0, balance: 0, present: 0 };
+      const scores = db.scores.filter((score) => score.studentId === firstStudent.id);
+      const total = scores.reduce((sum, score) => sum + score.total, 0);
+      const average = scores.length ? total / scores.length : 0;
+      const fee = db.fees.find((item) => item.studentId === firstStudent.id);
+      const balance = fee ? Math.max(0, fee.amountDue - fee.amountPaid) : 0;
+      const present = db.attendance.filter((item) => item.studentId === firstStudent.id && item.status === "Present").length;
+      return { student: firstStudent, total, average, balance, present };
+    }
+
+    function roleActionButton(label, target) {
+      return `<button class="secondary" onclick="showPage('${target}')">${label}</button>`;
+    }
+
+    function renderRolePanels() {} 
+
+function fillSelects() {
+       // Filter Report Types for Teacher
+       const reportTypeSelect = document.getElementById("reportType");
+       if (reportTypeSelect) {
+         const allOptions = [
+           "Student Report Card", "Class Broadsheet", "Academic Performance",
+           "Attendance Report", "Fee Payment Report", "Staff Report",
+           "Admission Report", "Student ID Card", "Class ID Cards (Bulk)", "Certificate", "Class List Report"
+         ];
+         const teacherAllowed = ["Student Report Card", "Class Broadsheet", "Fee Payment Report", "Class List Report"];
+         
+         if (currentUser?.role === "Teacher") {
+           reportTypeSelect.innerHTML = allOptions
+             .filter(opt => teacherAllowed.includes(opt))
+             .map(opt => `<option>${opt}</option>`).join("");
+         } else {
+           reportTypeSelect.innerHTML = allOptions.map(opt => `<option>${opt}</option>`).join("");
+         }
+       }
+
+       const classOpts = `<option value="">All Classes</option>${options(db.classes)}`;
+       ["studentClass", "studentFilterClass", "subjectClass"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = classOpts;
+       });
+
+       // For reportClass, teachers only see their assigned classes
+       const reportClassEl = document.getElementById("reportClass");
+       if (reportClassEl) {
+         if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+           const assignedClassIds = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+           const assignedClasses = db.classes.filter((c) => assignedClassIds.includes(c.id));
+           reportClassEl.innerHTML = options(assignedClasses);
+         } else {
+           reportClassEl.innerHTML = classOpts;
+         }
+       }
+
+       // Filter students based on role
+       let studentOptions = db.students;
+       if (currentUser?.role === "Teacher" && currentUser?.staffId && currentUser?.role !== "Administrator") {
+         const assignedClasses = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+         studentOptions = db.students.filter((s) => assignedClasses.includes(s.classId));
+       }
+
+       ["scoreStudent", "attendanceStudent"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = studentOptions.length ? options(studentOptions, "", (s) => `${s.regNo} - ${fullName(s)}`) : "";
+       });
+
+       ["reportStudent"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = options(studentOptions, "", (s) => `${s.regNo} - ${fullName(s)}`);
+       });
+
+       // Populate session dropdown from all scored sessions + current setting
+       const reportSessionEl = document.getElementById("reportSession");
+       if (reportSessionEl) {
+         const allSessions = [...new Set([db.settings.session, ...db.scores.map(sc => sc.session).filter(Boolean)])].sort().reverse();
+         const currentVal = reportSessionEl.value || db.settings.session;
+         reportSessionEl.innerHTML = allSessions.map(sess => `<option${sess === currentVal ? " selected" : ""}>${esc(sess)}</option>`).join("");
+       }
+       // Set term dropdown to current term by default
+       const reportTermEl = document.getElementById("reportTerm");
+       if (reportTermEl && !reportTermEl.dataset.userChanged) {
+         reportTermEl.value = db.settings.term;
+       }
+
+       // Filter subjects based on role
+       let subjectOptions = db.subjects;
+       if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+         subjectOptions = db.subjects.filter((subj) => subj.teacherId === currentUser.staffId);
+       }
+
+       ["scoreSubject"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = options(subjectOptions);
+       });
+       ["staffSubject"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = options(db.subjects);
+       });
+       ["classTeacher", "subjectTeacher"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = `<option value="">Unassigned</option>${options(db.staff, "", fullName)}`;
+       });
+
+       // Set reportClass options
+       const reportClassOpts = (currentUser?.role === "Teacher" && currentUser?.staffId)
+         ? `<option value="">Select Class</option>${options(db.classes.filter((c) => {
+             const assignedClasses = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+             return assignedClasses.includes(c.id);
+           }))}`
+         : classOpts;
+       ["reportClass"].forEach((idName) => {
+         const el = document.getElementById(idName);
+         if (el) el.innerHTML = reportClassOpts;
+       });
+    }
+    function newStudent() {
+      ["studentId", "studentRegNo", "studentFirst", "studentMiddle", "studentLast", "studentHouse", "studentDob", "studentReligion", "studentLga", "studentState", "studentParent", "studentPhone", "studentAddress", "studentMedical", "studentPhoto"].forEach((x) => document.getElementById(x).value = "");
+      document.getElementById("studentStatus").value = "Active";
+      document.getElementById("studentPhotoPreview").innerHTML = "PHOTO";
+    }
+    function generateAdmissionNo() {
+      const next = String(db.students.length + 1).padStart(3, "0");
+      const yr = String(new Date().getFullYear()).slice(-2);
+      document.getElementById("studentRegNo").value = `MMS/${yr}/${next}`;
+    }
+    function saveStudent() {
+      const data = {
+        id: document.getElementById("studentId").value || id(),
+        regNo: document.getElementById("studentRegNo").value.trim(),
+        firstName: document.getElementById("studentFirst").value.trim(),
+        middleName: document.getElementById("studentMiddle").value.trim(),
+        lastName: document.getElementById("studentLast").value.trim(),
+        gender: document.getElementById("studentGender").value,
+        classId: document.getElementById("studentClass").value,
+        house: document.getElementById("studentHouse").value,
+        dob: document.getElementById("studentDob").value,
+        religion: document.getElementById("studentReligion").value,
+        lga: document.getElementById("studentLga").value,
+        state: document.getElementById("studentState").value,
+        parentName: document.getElementById("studentParent").value,
+        parentPhone: document.getElementById("studentPhone").value,
+        parentAddress: document.getElementById("studentAddress").value,
+        medical: document.getElementById("studentMedical").value,
+        status: document.getElementById("studentStatus").value,
+        photo: document.querySelector("#studentPhotoPreview img")?.src || null
+      };
+      if (!data.regNo || !data.firstName || !data.classId) return toast("Admission no, first name, and class are required.");
+      const existing = db.students.findIndex((item) => item.id === data.id);
+      const isEdit = existing >= 0;
+      isEdit ? db.students.splice(existing, 1, data) : db.students.push(data);
+      save();
+      logActivity(isEdit ? "Student Edited" : "Student Added", `${data.firstName} ${data.lastName} (${data.regNo})`);
+      toast("Student saved");
+    }
+    function editStudent(studentId) {
+      const s = student(studentId);
+      if (!s) return;
+      document.getElementById("studentId").value = s.id;
+      document.getElementById("studentRegNo").value = s.regNo;
+      document.getElementById("studentFirst").value = s.firstName;
+      document.getElementById("studentMiddle").value = s.middleName || "";
+      document.getElementById("studentLast").value = s.lastName;
+      document.getElementById("studentGender").value = s.gender;
+      document.getElementById("studentClass").value = s.classId;
+      document.getElementById("studentHouse").value = s.house;
+      document.getElementById("studentDob").value = s.dob;
+      document.getElementById("studentReligion").value = s.religion;
+      document.getElementById("studentLga").value = s.lga;
+      document.getElementById("studentState").value = s.state;
+      document.getElementById("studentParent").value = s.parentName;
+      document.getElementById("studentPhone").value = s.parentPhone;
+      document.getElementById("studentAddress").value = s.parentAddress;
+      document.getElementById("studentMedical").value = s.medical;
+      document.getElementById("studentStatus").value = s.status;
+      document.getElementById("studentPhotoPreview").innerHTML = s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : "PHOTO";
+    }
+    function deleteStudent(studentId) {
+      if (!confirm("Delete this student and related scores, fees, and attendance?")) return;
+      const s = student(studentId);
+      const name = s ? `${fullName(s)} (${s.regNo})` : studentId;
+      db.students = db.students.filter((item) => item.id !== studentId);
+      db.scores = db.scores.filter((item) => item.studentId !== studentId);
+      db.fees = db.fees.filter((item) => item.studentId !== studentId);
+      db.attendance = db.attendance.filter((item) => item.studentId !== studentId);
+      save();
+      logActivity("Student Deleted", name);
+    }
+    function promoteStudent(studentId) {
+      const s = student(studentId);
+      const fromClass = cls(s.classId).name;
+      const index = db.classes.findIndex((item) => item.id === s.classId);
+      if (index >= 0 && db.classes[index + 1]) s.classId = db.classes[index + 1].id;
+      save();
+      logActivity("Student Promoted", `${fullName(s)} from ${fromClass} → ${cls(s.classId).name}`);
+      toast("Student promoted to next class");
+    }
+
+    function showPromotionPanel() {
+      const overlay = document.getElementById("promotionOverlay");
+      const tableEl = document.getElementById("promotionMappingTable");
+      const classOpts = db.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+      const rows = db.classes.map(c => {
+        const count = db.students.filter(s => s.classId === c.id && s.status !== "Graduated").length;
+        return `<tr style="border-bottom:1px solid #f0f0f0">
+          <td style="padding:9px 10px;font-weight:600">${esc(c.name)}</td>
+          <td style="padding:9px 10px;color:#666;text-align:center">${count} student${count !== 1 ? "s" : ""}</td>
+          <td style="padding:9px 10px;font-size:1.2em;color:#aaa;text-align:center">→</td>
+          <td style="padding:9px 10px">
+            <select data-from="${c.id}" style="width:100%;padding:5px 8px;border:1px solid #ccc;border-radius:5px">
+              <option value="">— Stay in current class —</option>
+              ${classOpts.replace(`value="${c.id}"`, `value="${c.id}" disabled`)}
+              <option value="GRADUATED">🎓 Graduated (set inactive)</option>
+            </select>
+          </td>
+        </tr>`;
+      }).join("");
+      tableEl.innerHTML = `<table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#f0f4f9">
+          <th style="text-align:left;padding:8px 10px;font-size:.88em;color:#555">Current Class</th>
+          <th style="padding:8px 10px;font-size:.88em;color:#555">Students</th>
+          <th style="padding:8px 10px"></th>
+          <th style="text-align:left;padding:8px 10px;font-size:.88em;color:#555">Promote To</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+      overlay.style.display = "flex";
+    }
+
+    function hidePromotionPanel() {
+      document.getElementById("promotionOverlay").style.display = "none";
+    }
+
+    function runBulkPromotion() {
+      const selects = document.querySelectorAll("#promotionMappingTable select[data-from]");
+      const mapping = {};
+      selects.forEach(sel => { if (sel.value) mapping[sel.dataset.from] = sel.value; });
+
+      if (!Object.keys(mapping).length) return toast("No promotion mapping set — nothing to do.");
+
+      const lines = Object.entries(mapping).map(([from, to]) => {
+        const fromName = cls(from).name;
+        const count = db.students.filter(s => s.classId === from && s.status !== "Graduated").length;
+        return to === "GRADUATED"
+          ? `• ${count} student(s) from ${fromName} → Graduated`
+          : `• ${count} student(s) from ${fromName} → ${cls(to).name}`;
+      }).join("\n");
+
+      if (!confirm(`This will move students as follows:\n\n${lines}\n\nThis action cannot be undone. Continue?`)) return;
+
+      let moved = 0, graduated = 0;
+      db.students.forEach(s => {
+        if (s.status === "Graduated") return;
+        const target = mapping[s.classId];
+        if (!target) return;
+        if (target === "GRADUATED") { s.status = "Graduated"; s.classId = ""; graduated++; }
+        else { s.classId = target; moved++; }
+      });
+
+      save();
+      logActivity("Bulk Promotion", `${moved} students promoted, ${graduated} graduated — ${db.settings.term} ${db.settings.session}`);
+      hidePromotionPanel();
+      renderStudents();
+      toast(`Promotion complete: ${moved} promoted, ${graduated} graduated.`);
+    }
+    function renderStudents() {
+      const search = document.getElementById("studentSearch")?.value.toLowerCase() || "";
+      const classId = document.getElementById("studentFilterClass")?.value || "";
+      const rows = db.students
+        .filter((s) => !classId || s.classId === classId)
+        .filter((s) => `${s.regNo} ${fullName(s)} ${s.parentPhone}`.toLowerCase().includes(search))
+        .map((s) => [
+          esc(s.regNo), esc(fullName(s)), esc(s.gender), esc(cls(s.classId).name), esc(s.parentPhone),
+          `<button class="secondary" onclick="editStudent('${s.id}')">Edit</button> <button class="secondary" onclick="promoteStudent('${s.id}')">Promote</button>${currentUser?.role === "Administrator" ? ` <button class="secondary" onclick="printStudentIdCard('${s.id}')">🪪 ID Card</button>` : ""} <button class="danger" onclick="deleteStudent('${s.id}')">Delete</button>`
+        ]);
+      document.getElementById("studentTable").innerHTML = table(["Reg No", "Name", "Gender", "Class", "Parent Phone", "Action"], rows);
+    }
+
+    function newStaff() { 
+      ["staffId", "staffNo", "staffFirst", "staffMiddle", "staffLast", "staffPhone", "staffAddress"].forEach((x) => document.getElementById(x).value = ""); 
+      ["staffId", "staffFirst", "staffMiddle", "staffLast", "staffPhone", "staffAddress"].forEach((x) => document.getElementById(x).value = ""); 
+      generateStaffNo();
+      const subjectSelect = document.getElementById("staffSubject");
+      if (subjectSelect) Array.from(subjectSelect.options).forEach(opt => opt.selected = false);
+    }
+    function generateStaffNo() {
+      const next = String(db.staff.length + 1).padStart(3, "0");
+      document.getElementById("staffNo").value = `MMS/STF/${next}`;
+    }
+    function saveStaff() {
+      const get = (id) => document.getElementById(id).value;
+      const selectedSubjects = Array.from(document.getElementById("staffSubject").selectedOptions).map(opt => opt.value);
+      const data = { 
+        id: get("staffId") || id(), staffNo: get("staffNo"), firstName: get("staffFirst"), 
+        middleName: get("staffMiddle"), lastName: get("staffLast"), role: get("staffRole"), 
+        phone: get("staffPhone"), subjectIds: selectedSubjects, address: get("staffAddress") 
+      };
+      const index = db.staff.findIndex((item) => item.id === data.id);
+      const isStaffEdit = index >= 0;
+      isStaffEdit ? db.staff.splice(index, 1, data) : db.staff.push(data);
+      save();
+      logActivity(isStaffEdit ? "Staff Edited" : "Staff Added", `${data.firstName} ${data.lastName} (${data.role})`);
+      toast("Staff saved");
+    }
+    function editStaff(staffIdValue) {
+      const s = db.staff.find((item) => item.id === staffIdValue);
+      if (!s) return;
+      document.getElementById("staffId").value = s.id;
+      document.getElementById("staffNo").value = s.staffNo;
+      document.getElementById("staffFirst").value = s.firstName;
+      document.getElementById("staffMiddle").value = s.middleName || "";
+      document.getElementById("staffLast").value = s.lastName;
+      document.getElementById("staffRole").value = s.role;
+      document.getElementById("staffPhone").value = s.phone;
+      const subjectSelect = document.getElementById("staffSubject");
+      const sIds = s.subjectIds || (s.subjectId ? [s.subjectId] : []);
+      Array.from(subjectSelect.options).forEach(opt => opt.selected = sIds.includes(opt.value));
+      document.getElementById("staffAddress").value = s.address;
+    }
+    function deleteStaff(staffIdValue) {
+      if (db.classes.some((item) => item.teacherId === staffIdValue) || db.subjects.some((item) => item.teacherId === staffIdValue)) {
+        return toast("Remove this staff member from assigned classes/subjects first.");
+      }
+      const sName = db.staff.find(x => x.id === staffIdValue);
+      db.staff = db.staff.filter((item) => item.id !== staffIdValue);
+      save();
+      logActivity("Staff Deleted", sName ? `${fullName(sName)} (${sName.role})` : staffIdValue);
+    }
+    function renderStaff() {
+      document.getElementById("staffTable").innerHTML = table(["S/N", "Staff No", "Name", "Role", "Phone", "Subjects", "Action"], db.staff.map((s, i) => {
+        const sIds = s.subjectIds || (s.subjectId ? [s.subjectId] : []);
+        const names = sIds.map(id => subject(id).name).filter(n => n !== "Unknown").join(", ");
+        return [
+        i + 1,
+        esc(s.staffNo),
+        esc(fullName(s)),
+        esc(s.role),
+        esc(s.phone),
+        esc(names || "None"),
+        `<button class="secondary" onclick="editStaff('${s.id}')">Edit</button>${currentUser?.role === "Administrator" ? ` <button class="secondary" onclick="printStaffIdCard('${s.id}')">🪪 ID Card</button>` : ""} <button class="danger" onclick="deleteStaff('${s.id}')">Delete</button>`
+        ];
+      }));
+    }
+
+    function newClass() { ["classId", "className", "classSection", "classTeacher"].forEach(id => document.getElementById(id).value = ""); }
+    function saveClass() {
+      const get = (id) => document.getElementById(id).value;
+      const data = { id: get("classId") || id(), name: get("className"), section: get("classSection"), teacherId: get("classTeacher") };
+      const index = db.classes.findIndex((item) => item.id === data.id);
+      index >= 0 ? db.classes.splice(index, 1, data) : db.classes.push(data);
+      save();
+      toast("Class saved");
+    }
+    function deleteClass(classIdValue) {
+      if (db.students.some((s) => s.classId === classIdValue)) return toast("Move students before deleting this class.");
+      db.classes = db.classes.filter((item) => item.id !== classIdValue);
+      save();
+    }
+    function editClass(classIdValue) {
+      const c = db.classes.find((item) => item.id === classIdValue);
+      if (!c) return;
+      document.getElementById("classId").value = c.id;
+      document.getElementById("className").value = c.name;
+      document.getElementById("classSection").value = c.section;
+      document.getElementById("classTeacher").value = c.teacherId || "";
+    }
+    function renderClasses() {
+      document.getElementById("classTable").innerHTML = table(["Class", "Section", "Class Teacher", "Students", "Action"], db.classes.map((c) => [
+        esc(c.name), esc(c.section), esc(fullName(staff(c.teacherId))), db.students.filter((s) => s.classId === c.id).length,
+        `<button class="secondary" onclick="editClass('${c.id}')">Edit</button> <button class="danger" onclick="deleteClass('${c.id}')">Delete</button>`
+      ]));
+    }
+
+    function newSubject() { ["subjectId", "subjectName", "subjectCode"].forEach(id => document.getElementById(id).value = ""); }
+    function saveSubject() {
+      const get = (id) => document.getElementById(id).value;
+      const data = { id: get("subjectId") || id(), name: get("subjectName"), code: get("subjectCode"), classId: get("subjectClass"), teacherId: get("subjectTeacher") };
+      const index = db.subjects.findIndex((item) => item.id === data.id);
+      index >= 0 ? db.subjects.splice(index, 1, data) : db.subjects.push(data);
+      save();
+      toast("Subject saved");
+    }
+    function deleteSubject(subjectIdValue) {
+      db.subjects = db.subjects.filter((item) => item.id !== subjectIdValue);
+      db.scores = db.scores.filter((item) => item.subjectId !== subjectIdValue);
+      save();
+    }
+    function editSubject(subjectIdValue) {
+      const s = db.subjects.find((item) => item.id === subjectIdValue);
+      if (!s) return;
+      document.getElementById("subjectId").value = s.id;
+      document.getElementById("subjectName").value = s.name;
+      document.getElementById("subjectCode").value = s.code;
+      document.getElementById("subjectClass").value = s.classId;
+      document.getElementById("subjectTeacher").value = s.teacherId || "";
+    }
+    function renderSubjects() {
+      document.getElementById("subjectTable").innerHTML = table(["Subject", "Code", "Class", "Teacher", "Action"], db.subjects.map((s) => [
+        esc(s.name), esc(s.code), esc(cls(s.classId).name), esc(fullName(staff(s.teacherId))), `<button class="secondary" onclick="editSubject('${s.id}')">Edit</button> <button class="danger" onclick="deleteSubject('${s.id}')">Delete</button>`
+      ]));
+    }
+
+    function previewScore() {
+      const ca1El = document.getElementById("scoreCa1");
+      const ca2El = document.getElementById("scoreCa2");
+      const examEl = document.getElementById("scoreExam");
+      const ca1 = Math.min(20, Math.max(0, Number(ca1El.value || 0)));
+      const ca2 = Math.min(20, Math.max(0, Number(ca2El.value || 0)));
+      const exam = Math.min(60, Math.max(0, Number(examEl.value || 0)));
+      const ca = ca1 + ca2;
+      const total = ca + exam;
+      const result = gradeFor(total);
+      ca1El.value = ca1;
+      ca2El.value = ca2;
+      examEl.value = exam;
+      document.getElementById("scoreTotal").value = total;
+      document.getElementById("scoreGrade").value = result.grade;
+      document.getElementById("scoreRemark").value = result.remark;
+    }
+    function saveScore() {
+      previewScore();
+      const studentId = document.getElementById("scoreStudent").value;
+      const subjectId = document.getElementById("scoreSubject").value;
+      const stu = student(studentId);
+      if (!stu || !subjectId) return toast("Select student and subject.");
+      const existing = db.scores.find((item) => item.studentId === stu.id && item.subjectId === subjectId);
+      const ca1 = Number(document.getElementById("scoreCa1").value);
+      const ca2 = Number(document.getElementById("scoreCa2").value);
+      const data = {
+        id: existing?.id || id(), studentId: stu.id, subjectId: subjectId,
+        ca1, ca2, ca: ca1 + ca2,
+        exam: Number(document.getElementById("scoreExam").value),
+        total: Number(document.getElementById("scoreTotal").value),
+        grade: document.getElementById("scoreGrade").value,
+        remark: document.getElementById("scoreRemark").value,
+        approved: false,
+        term: db.settings.term,
+        session: db.settings.session
+      };
+      existing ? Object.assign(existing, data) : db.scores.push(data);
+      save();
+      logActivity("Score Saved", `${fullName(stu)} — ${subject(subjectId).name} (${db.settings.term} ${db.settings.session})`);
+      toast("Score saved");
+    }
+    function isClassApproved(classId, term, session) {
+      if (!db.classApprovals) return false;
+      return db.classApprovals.some(a => a.classId === classId && a.term === term && a.session === session && a.approved);
+    }
+
+    function approveClass(classId) {
+      if (!db.classApprovals) db.classApprovals = [];
+      const term = db.settings.term, session = db.settings.session;
+      const existing = db.classApprovals.find(a => a.classId === classId && a.term === term && a.session === session);
+      const entry = { classId, term, session, approved: true, approvedBy: currentUser?.username || "admin", approvedAt: new Date().toISOString() };
+      existing ? Object.assign(existing, entry) : db.classApprovals.push(entry);
+      logActivity("Class Approved", `${cls(classId).name} — ${term} ${session}`);
+      // Mark individual scores as approved
+      db.scores.filter(sc => {
+        const stu = db.students.find(st => st.id === sc.studentId);
+        return stu && stu.classId === classId && sc.term === term && sc.session === session;
+      }).forEach(sc => sc.approved = true);
+      save();
+      toast("Class approved — report cards are now printable.");
+      renderApprovalPanel();
+    }
+
+    function revokeClass(classId) {
+      if (!db.classApprovals) db.classApprovals = [];
+      const term = db.settings.term, session = db.settings.session;
+      const existing = db.classApprovals.find(a => a.classId === classId && a.term === term && a.session === session);
+      if (existing) existing.approved = false;
+      // Un-approve individual scores too
+      db.scores.filter(sc => {
+        const stu = db.students.find(st => st.id === sc.studentId);
+        return stu && stu.classId === classId && sc.term === term && sc.session === session;
+      }).forEach(sc => sc.approved = false);
+      save();
+      toast("Approval revoked — scores returned for correction.");
+      renderApprovalPanel();
+    }
+
+    function renderApprovalPanel() {
+      const panel = document.getElementById("approvalPanel");
+      const table_el = document.getElementById("approvalTable");
+      const labelEl = document.getElementById("approvalTermLabel");
+      if (!panel || !table_el) return;
+      const term = db.settings.term, session = db.settings.session;
+      if (labelEl) labelEl.textContent = `${term} — ${session}`;
+
+      const role = currentUser?.role;
+      if (role !== "Exam Officer" && role !== "Administrator") {
+        panel.classList.add("hide");
+        return;
+      }
+      panel.classList.remove("hide");
+      const btnApproveAll = document.getElementById("btnApproveAll");
+      if (btnApproveAll) btnApproveAll.style.display = (role === "Administrator") ? "" : "none";
+
+      const rows = db.classes.map(c => {
+        const students = db.students.filter(s => s.classId === c.id);
+        const classScores = db.scores.filter(sc => {
+          const stu = db.students.find(st => st.id === sc.studentId);
+          return stu && stu.classId === c.id && sc.term === term && sc.session === session;
+        });
+        const expectedScores = students.length * db.subjects.filter(s => s.classId === c.id).length;
+        const approved = isClassApproved(c.id, term, session);
+        const statusBadge = approved
+          ? `<span class="pill" style="background:#1b5e20;color:#fff">✓ Approved</span>`
+          : classScores.length === 0
+            ? `<span class="pill warn">No Scores</span>`
+            : `<span class="pill bad">Pending</span>`;
+        const actions = approved
+          ? `<button class="danger" style="padding:3px 10px;font-size:.8em" onclick="revokeClass('${c.id}')">Revoke</button>`
+          : classScores.length > 0
+            ? `<button class="primary" style="padding:3px 10px;font-size:.8em" onclick="approveClass('${c.id}')">Approve</button>`
+            : `—`;
+        return `<tr><td>${esc(c.name)}</td><td>${students.length}</td><td>${classScores.length} / ${expectedScores || "—"}</td><td>${statusBadge}</td><td>${actions}</td></tr>`;
+      }).join("");
+
+      table_el.innerHTML = `<table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#f0f4f9">
+          <th style="text-align:left;padding:7px 10px;border-bottom:2px solid #c8d8ea">Class</th>
+          <th style="padding:7px 10px;border-bottom:2px solid #c8d8ea">Students</th>
+          <th style="padding:7px 10px;border-bottom:2px solid #c8d8ea">Scores Entered</th>
+          <th style="padding:7px 10px;border-bottom:2px solid #c8d8ea">Status</th>
+          <th style="padding:7px 10px;border-bottom:2px solid #c8d8ea">Action</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function publishResults() {
+      if (!confirm("Approve ALL classes for " + db.settings.term + " " + db.settings.session + "?")) return;
+      if (!db.classApprovals) db.classApprovals = [];
+      const term = db.settings.term, session = db.settings.session;
+      db.classes.forEach(c => {
+        const existing = db.classApprovals.find(a => a.classId === c.id && a.term === term && a.session === session);
+        const entry = { classId: c.id, term, session, approved: true, approvedBy: currentUser?.username || "admin", approvedAt: new Date().toISOString() };
+        existing ? Object.assign(existing, entry) : db.classApprovals.push(entry);
+      });
+      db.scores.filter(sc => sc.term === term && sc.session === session).forEach(sc => sc.approved = true);
+      db.published = true;
+      save();
+      logActivity("All Classes Approved", `${term} ${session} — results published`);
+      toast("All classes approved and results published.");
+      renderApprovalPanel();
+    }
+
+    function setScoreMode(mode) {
+      const isBulk = mode === "bulk";
+      document.getElementById("singleEntryPanel").classList.toggle("hide", isBulk);
+      document.getElementById("bulkEntryPanel").classList.toggle("hide", !isBulk);
+      document.getElementById("btnSingleEntry").className = isBulk ? "secondary" : "primary";
+      document.getElementById("btnBulkEntry").className = isBulk ? "primary" : "secondary";
+      if (isBulk) {
+        populateBulkSelects();
+        loadBulkEntry();
+      }
+    }
+
+    function populateBulkSelects() {
+      const classEl = document.getElementById("bulkClass");
+      const subjEl  = document.getElementById("bulkSubject");
+      if (!classEl || !subjEl) return;
+
+      // Populate classes (respect teacher role)
+      let classes = db.classes;
+      if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+        const teacherClassIds = [...new Set(db.subjects.filter(s => s.teacherId === currentUser.staffId).map(s => s.classId))];
+        classes = db.classes.filter(c => teacherClassIds.includes(c.id));
+      }
+      classEl.innerHTML = classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+
+      // Populate subjects for selected class
+      const updateSubjects = () => {
+        const cId = classEl.value;
+        let subjects = db.subjects.filter(s => s.classId === cId);
+        if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+          subjects = subjects.filter(s => s.teacherId === currentUser.staffId);
+        }
+        subjEl.innerHTML = subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+      };
+      classEl.removeEventListener("change", classEl._subjectUpdater);
+      classEl._subjectUpdater = updateSubjects;
+      classEl.addEventListener("change", updateSubjects);
+      updateSubjects();
+    }
+
+    function gradeNgLabel(t) {
+      t = Math.max(0, Math.min(100, Number(t || 0)));
+      if (t >= 75) return "A1"; if (t >= 70) return "B2"; if (t >= 65) return "B3";
+      if (t >= 60) return "C4"; if (t >= 55) return "C5"; if (t >= 50) return "C6";
+      if (t >= 45) return "D7"; if (t >= 40) return "E8"; return "F9";
+    }
+
+    function loadBulkEntry() {
+      const classId   = document.getElementById("bulkClass")?.value;
+      const subjectId = document.getElementById("bulkSubject")?.value;
+      const container = document.getElementById("bulkEntryTable");
+      const title     = document.getElementById("bulkTableTitle");
+      if (!classId || !subjectId || !container) return;
+
+      const students = db.students.filter(st => st.classId === classId);
+      const subj     = db.subjects.find(s => s.id === subjectId);
+      if (title) title.textContent = `${subj ? esc(subj.name) : ""} — ${esc(cls(classId).name)}`;
+
+      if (!students.length) {
+        container.innerHTML = `<p class="hint">No students in this class.</p>`;
+        return;
+      }
+
+      const rows = students.map((st, idx) => {
+        const existing = db.scores.find(sc => sc.studentId === st.id && sc.subjectId === subjectId);
+        const ca1  = existing?.ca1  ?? (existing ? Math.round((existing.ca || 0) / 2) : "");
+        const ca2  = existing?.ca2  ?? (existing ? (existing.ca || 0) - Math.round((existing.ca || 0) / 2) : "");
+        const exam = existing?.exam ?? "";
+        const tot  = existing?.total ?? "";
+        const grd  = existing ? gradeNgLabel(existing.total) : "";
+        const bg   = idx % 2 === 0 ? "#fff" : "#f5f8fc";
+        return `<tr style="background:${bg}" data-student-id="${st.id}">
+          <td style="padding:5px 8px;border:1px solid #ddd;font-size:11px">${idx + 1}</td>
+          <td style="padding:5px 8px;border:1px solid #ddd;font-size:11px;white-space:nowrap">${esc(st.regNo)}</td>
+          <td style="padding:5px 8px;border:1px solid #ddd;font-size:11px;font-weight:600">${esc(fullName(st))}</td>
+          <td style="padding:3px;border:1px solid #ddd"><input type="number" min="0" max="20" value="${ca1}" placeholder="0" style="width:52px;text-align:center;border:1px solid #ccc;border-radius:4px;padding:3px" class="bulk-ca1" oninput="updateBulkRow(this)"></td>
+          <td style="padding:3px;border:1px solid #ddd"><input type="number" min="0" max="20" value="${ca2}" placeholder="0" style="width:52px;text-align:center;border:1px solid #ccc;border-radius:4px;padding:3px" class="bulk-ca2" oninput="updateBulkRow(this)"></td>
+          <td style="padding:3px;border:1px solid #ddd"><input type="number" min="0" max="60" value="${exam}" placeholder="0" style="width:52px;text-align:center;border:1px solid #ccc;border-radius:4px;padding:3px" class="bulk-exam" oninput="updateBulkRow(this)"></td>
+          <td style="padding:5px 8px;border:1px solid #ddd;text-align:center;font-weight:800;font-size:12px" class="bulk-total">${tot}</td>
+          <td style="padding:5px 8px;border:1px solid #ddd;text-align:center;font-weight:700;font-size:12px" class="bulk-grade">${grd}</td>
+        </tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="background:#1565c0;color:#fff">
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">#</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:left">Reg No</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:left">Student Name</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">CA1 /20</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">CA2 /20</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">Exam /60</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">Total</th>
+              <th style="padding:6px 8px;border:1px solid #0d47a1;text-align:center">Grade</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function updateBulkRow(input) {
+      const row  = input.closest("tr");
+      const ca1  = Math.min(20, Math.max(0, Number(row.querySelector(".bulk-ca1").value) || 0));
+      const ca2  = Math.min(20, Math.max(0, Number(row.querySelector(".bulk-ca2").value) || 0));
+      const exam = Math.min(60, Math.max(0, Number(row.querySelector(".bulk-exam").value) || 0));
+      const tot  = ca1 + ca2 + exam;
+      row.querySelector(".bulk-total").textContent = tot;
+      row.querySelector(".bulk-grade").textContent = tot > 0 ? gradeNgLabel(tot) : "";
+    }
+
+    function saveBulkScores() {
+      const subjectId = document.getElementById("bulkSubject")?.value;
+      if (!subjectId) return toast("Select a subject first.");
+      const rows = document.querySelectorAll("#bulkEntryTable tbody tr");
+      let saved = 0;
+      rows.forEach(row => {
+        const studentId = row.dataset.studentId;
+        const ca1  = Math.min(20, Math.max(0, Number(row.querySelector(".bulk-ca1").value) || 0));
+        const ca2  = Math.min(20, Math.max(0, Number(row.querySelector(".bulk-ca2").value) || 0));
+        const exam = Math.min(60, Math.max(0, Number(row.querySelector(".bulk-exam").value) || 0));
+        if (ca1 === 0 && ca2 === 0 && exam === 0) return;
+        const total = ca1 + ca2 + exam;
+        const g = gradeFor(total);
+        const existing = db.scores.find(sc => sc.studentId === studentId && sc.subjectId === subjectId);
+        const data = { id: existing?.id || id(), studentId, subjectId, ca1, ca2, ca: ca1 + ca2, exam, total, grade: g.grade, remark: g.remark, approved: false, term: db.settings.term, session: db.settings.session };
+        existing ? Object.assign(existing, data) : db.scores.push(data);
+        saved++;
+      });
+      if (!saved) return toast("No scores to save (all fields empty).");
+      save();
+      loadBulkEntry();
+      toast(`${saved} score${saved > 1 ? "s" : ""} saved successfully.`);
+    }
+
+    function rankedStudents(classId) {
+      return db.students.filter((s) => !classId || s.classId === classId).map((s) => {
+        const scores = db.scores.filter((score) => score.studentId === s.id);
+        const total = scores.reduce((sum, score) => sum + score.total, 0);
+        const avg = scores.length ? total / scores.length : 0;
+        return { ...s, total, avg, grade: gradeFor(avg).grade };
+      }).sort((a, b) => b.total - a.total).map((s, index) => ({ ...s, position: index + 1 }));
+    }
+function renderScores() {
+       previewScore();
+       let targetClassId = "";
+       if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+         const assignedClasses = [...new Set(db.subjects.filter((s) => s.teacherId === currentUser.staffId).map((s) => s.classId))];
+         targetClassId = assignedClasses.length === 1 ? assignedClasses[0] : "";
+       }
+       document.getElementById("scoreTable").innerHTML = table(["Position", "Reg No", "Name", "Class", "Total", "Average", "Grade"], rankedStudents(targetClassId).map((s) => [s.position, esc(s.regNo), esc(fullName(s)), esc(cls(s.classId).name), s.total, s.avg.toFixed(2), s.grade]));
+       renderApprovalPanel();
+     }
+
+    function searchFeeStudent() {
+      const query = document.getElementById("feeSearch").value.trim().toLowerCase();
+      const resultsEl = document.getElementById("feeSearchResults");
+      if (!query) { resultsEl.style.display = "none"; resultsEl.innerHTML = ""; return; }
+      const matches = db.students.filter(s =>
+        (s.regNo && s.regNo.toLowerCase().includes(query)) ||
+        fullName(s).toLowerCase().includes(query)
+      ).slice(0, 10);
+      if (!matches.length) {
+        resultsEl.innerHTML = `<div style="padding:10px 12px;color:#888;font-size:.9em;">No student found</div>`;
+      } else {
+        resultsEl.innerHTML = matches.map(s =>
+          `<div onclick="selectFeeStudent('${s.id}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0;font-size:.93em;" onmouseover="this.style.background='#f5f7ff'" onmouseout="this.style.background=''">`+
+          `<strong>${esc(s.regNo || "—")}</strong> &nbsp; ${esc(fullName(s))} <span style="color:#888;font-size:.88em;">(${esc(cls(s.classId).name)})</span></div>`
+        ).join("");
+      }
+      resultsEl.style.display = "block";
+    }
+
+    function selectFeeStudent(studentId) {
+      const s = db.students.find(st => st.id === studentId);
+      if (!s) return;
+      document.getElementById("feeStudent").value = studentId;
+      document.getElementById("feeSearch").value = "";
+      document.getElementById("feeSearchResults").style.display = "none";
+      document.getElementById("feeStudentLabel").innerHTML =
+        `<span style="color:var(--primary,#1a56db)">Reg: ${esc(s.regNo || "—")}</span> &nbsp; ${esc(fullName(s))} &nbsp; <span style="color:#888;font-size:.88em;">${esc(cls(s.classId).name)}</span>`;
+      document.getElementById("feeStudentInfo").style.display = "block";
+      const existing = db.fees.find(f => f.studentId === studentId);
+      const infoEl = document.getElementById("feeLabelInfo");
+      if (existing) {
+        document.getElementById("feeDue").value = existing.amountDue;
+        document.getElementById("feePaid").value = existing.amountPaid;
+        if (infoEl) infoEl.textContent = existing.label ? `Fee type: ${existing.label}` : "";
+      } else {
+        const structs = lookupFeeStructure(s.classId);
+        const totalDue = structs.reduce((sum, fs) => sum + (fs.amount || 0), 0);
+        document.getElementById("feeDue").value = totalDue;
+        document.getElementById("feePaid").value = 0;
+        if (infoEl) infoEl.textContent = structs.length
+          ? structs.map(fs => `${fs.label}: ₦${money(fs.amount)}`).join(" | ")
+          : "No fee structure defined for this class/term.";
+      }
+      document.getElementById("feeAmountFields").style.display = "block";
+      document.getElementById("feeSubmitBtn").style.display = "inline-block";
+    }
+
+    function clearFeeStudent() {
+      document.getElementById("feeStudent").value = "";
+      document.getElementById("feeSearch").value = "";
+      document.getElementById("feeSearchResults").style.display = "none";
+      document.getElementById("feeStudentInfo").style.display = "none";
+      document.getElementById("feeAmountFields").style.display = "none";
+      document.getElementById("feeSubmitBtn").style.display = "none";
+    }
+
+    function saveFee() {
+      const studentId = document.getElementById("feeStudent").value;
+      if (!studentId) { toast("Please search and select a student first."); return; }
+      const existing = db.fees.find((fee) => fee.studentId === studentId);
+      const structs = lookupFeeStructure((db.students.find(st => st.id === studentId) || {}).classId);
+      const label = structs.length ? structs.map(fs => fs.label).join(", ") : (existing?.label || "");
+      const data = { id: existing?.id || id(), studentId, label, amountDue: Number(document.getElementById("feeDue").value || 0), amountPaid: Number(document.getElementById("feePaid").value || 0), date: today };
+      existing ? Object.assign(existing, data) : db.fees.push(data);
+      save();
+      toast("Fee payment saved — printing receipt…");
+      clearFeeStudent();
+      renderFees();
+      printFeeReceipt(studentId, db.fees.find(f => f.studentId === studentId) || data);
+    }
+
+    function renderFees() {
+      let filteredFees = db.fees;
+      if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+        const assignedClasses = [...new Set(db.subjects.filter((s) => s.teacherId === currentUser.staffId).map((s) => s.classId))];
+        filteredFees = db.fees.filter((f) => {
+          const s = db.students.find((st) => st.id === f.studentId);
+          return s && assignedClasses.includes(s.classId);
+        });
+      }
+      const canPrint = ["Administrator","Accountant"].includes(currentUser?.role);
+      document.getElementById("feeTable").innerHTML = table(
+        ["S/N", "Student", "Fee Type", "Amount Due", "Amount Paid", "Balance", "Status", canPrint ? "Receipt" : ""],
+        filteredFees.map((fee, i) => {
+          const balance = Math.max(0, fee.amountDue - fee.amountPaid);
+          const status = balance === 0 ? '<span class="pill">Paid</span>' : fee.amountPaid > 0 ? '<span class="pill warn">Part Payment</span>' : '<span class="pill bad">Not Paid</span>';
+          const receiptBtn = canPrint ? `<button class="secondary" style="padding:3px 8px;font-size:.82em;" onclick="printFeeReceipt('${fee.studentId}', db.fees.find(f=>f.studentId==='${fee.studentId}'))">🧾 Receipt</button>` : "";
+          return [i + 1, esc(fullName(student(fee.studentId) || {})), esc(fee.label || "—"), money(fee.amountDue), money(fee.amountPaid), money(balance), status, receiptBtn];
+        })
+      );
+    }
+
+    function lookupFeeStructure(classId) {
+      if (!classId || !db.feeStructure) return [];
+      return db.feeStructure.filter(fs => fs.classId === classId && fs.term === db.settings.term && fs.session === db.settings.session);
+    }
+
+    function saveFeeStructure() {
+      const classId = document.getElementById("feeStructClass").value;
+      const term = document.getElementById("feeStructTerm").value.trim();
+      const session = document.getElementById("feeStructSession").value.trim();
+      const label = document.getElementById("feeStructLabel").value.trim();
+      const amount = Number(document.getElementById("feeStructAmount").value || 0);
+      if (!classId || !term || !session || !label || !amount) { toast("Please fill all fee structure fields."); return; }
+      if (!db.feeStructure) db.feeStructure = [];
+      const existing = db.feeStructure.find(fs => fs.classId === classId && fs.term === term && fs.session === session && fs.label === label);
+      if (existing) { existing.amount = amount; } else { db.feeStructure.push({ id: id(), classId, term, session, label, amount }); }
+      save();
+      toast("Fee structure saved");
+      document.getElementById("feeStructLabel").value = "";
+      document.getElementById("feeStructAmount").value = "";
+      renderFeeStructures();
+    }
+
+    function deleteFeeStructure(fsId) {
+      if (!confirm("Delete this fee structure entry?")) return;
+      db.feeStructure = (db.feeStructure || []).filter(fs => fs.id !== fsId);
+      save();
+      renderFeeStructures();
+    }
+
+    function renderFeeStructures() {
+      const el = document.getElementById("feeStructSection");
+      if (!el) return;
+      const role = currentUser?.role;
+      if (role !== "Administrator" && role !== "Accountant") { el.style.display = "none"; return; }
+      el.style.display = "";
+      const feeStructClassEl = document.getElementById("feeStructClass");
+      if (feeStructClassEl) feeStructClassEl.innerHTML = `<option value="">— Select Class —</option>${options(db.classes)}`;
+      const termEl = document.getElementById("feeStructTerm");
+      if (termEl && !termEl.value) termEl.value = db.settings.term || "";
+      const sessEl = document.getElementById("feeStructSession");
+      if (sessEl && !sessEl.value) sessEl.value = db.settings.session || "";
+      const structs = db.feeStructure || [];
+      document.getElementById("feeStructTable").innerHTML = structs.length
+        ? table(
+            ["Class", "Term", "Session", "Fee Label", "Amount (₦)", "Action"],
+            structs.map(fs => [
+              esc(cls(fs.classId).name),
+              esc(fs.term),
+              esc(fs.session),
+              esc(fs.label),
+              "₦" + money(fs.amount),
+              `<button class="danger" style="padding:3px 8px;font-size:.82em;" onclick="deleteFeeStructure('${fs.id}')">Delete</button>`
+            ])
+          )
+        : "<p class='hint'>No fee structures defined yet. Use the form to add one.</p>";
+    }
+
+    async function printFeeReceipt(studentId, fee) {
+      const s = db.students.find(st => st.id === studentId);
+      if (!s || !fee) { toast("No fee data available for receipt."); return; }
+      const balance = Math.max(0, fee.amountDue - fee.amountPaid);
+      const receiptNo = "RCP-" + fee.id.slice(-6).toUpperCase();
+      const statusText = balance === 0 ? "*** FULLY PAID ***" : fee.amountPaid > 0 ? "*** PART PAYMENT ***" : "*** NOT PAID ***";
+      const dash = "--------------------------------";
+      const eq   = "================================";
+      function posRow(label, value) {
+        const maxW = 32;
+        const gap = maxW - label.length - String(value).length;
+        return label + (gap > 0 ? " ".repeat(gap) : " ") + value;
+      }
+      // Fetch logo and convert to base64 so it embeds reliably in the popup
+      let logoHtml = "";
+      try {
+        const resp = await fetch("/assets/mms-logo.jpg");
+        const blob = await resp.blob();
+        const b64 = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result);
+          r.readAsDataURL(blob);
+        });
+        logoHtml = `<img style="width:60px;height:60px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:50%;border:2px solid #333" src="${b64}" alt="logo">`;
+      } catch(e) {}
+      const w = window.open("", "_blank", "width=360,height=720");
+      w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${receiptNo}</title><style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Courier New',Courier,monospace;font-size:12.5px;color:#000;background:#fff;
+             width:76mm;margin:0 auto;padding:6mm 4mm 10mm;line-height:1.6}
+        .center{text-align:center}
+        .school{font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+        pre{font-family:inherit;font-size:inherit;white-space:pre-wrap;margin:0}
+        .status{font-weight:700;font-size:13px;text-align:center;margin:5px 0}
+        .footer{font-size:10.5px;text-align:center;margin-top:8px;line-height:1.7}
+        @media print{
+          @page{size:80mm auto;margin:0}
+          body{width:80mm;padding:4mm 3mm 14mm}
+        }
+      </style></head><body>
+      <div class="center">
+        ${logoHtml}
+        <div class="school">${esc(db.settings.schoolName)}</div>
+        ${db.settings.address ? `<div style="font-size:11px">${esc(db.settings.address)}</div>` : ""}
+        ${db.settings.phone ? `<div style="font-size:11px">Tel: ${esc(db.settings.phone)}</div>` : ""}
+      </div>
+      <pre>
+${dash}
+      FEE PAYMENT RECEIPT
+${dash}
+${posRow("Receipt No:", receiptNo)}
+${posRow("Date:", fee.date || today)}
+${posRow("Session:", esc(db.settings.session))}
+${posRow("Term:", esc(db.settings.term))}
+${posRow("Cashier:", esc(currentUser?.username || "—"))}
+${dash}
+${posRow("Student:", esc(fullName(s)))}
+${posRow("Reg No:", esc(s.regNo || "—"))}
+${posRow("Class:", esc(cls(s.classId).name))}
+${fee.label ? posRow("Fee Type:", esc(fee.label)) : ""}
+${eq}
+${posRow("Amount Due:  N", money(fee.amountDue))}
+${posRow("Amount Paid: N", money(fee.amountPaid))}
+${dash}
+${posRow("Balance:     N", money(balance))}
+${eq}</pre>
+      <div class="status">${statusText}</div>
+      <pre>${dash}</pre>
+      <div class="footer">
+        Computer-generated receipt.<br>
+        Valid without physical signature.<br>
+        ${esc(db.settings.schoolName)}<br>
+        ${esc(db.settings.session)}
+      </div>
+      <script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script>
+      </body></html>`);
+      w.document.close();
+    }
+
+    function saveAttendance() {
+      const studentId = document.getElementById("attendanceStudent").value;
+      db.attendance.push({ id: id(), studentId: studentId, date: document.getElementById("attendanceDate").value || today, status: document.getElementById("attendanceStatus").value });
+      save();
+      toast("Attendance saved");
+    }
+function renderAttendance() {
+       let filteredAttendance = db.attendance.slice().reverse();
+       if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+         const assignedClasses = [...new Set(db.subjects.filter((s) => s.teacherId === currentUser.staffId).map((s) => s.classId))];
+         filteredAttendance = db.attendance.filter((a) => {
+           const s = db.students.find((st) => st.id === a.studentId);
+           return s && assignedClasses.includes(s.classId);
+         }).slice().reverse();
+       }
+       document.getElementById("attendanceTable").innerHTML = table(["Date", "Student", "Class", "Status"], filteredAttendance.map((a) => {
+         const s = student(a.studentId) || {};
+         return [esc(a.date), esc(fullName(s)), esc(cls(s.classId).name), esc(a.status)];
+       }));
+     }
+
+    function newUser() {
+      document.getElementById("userId").value = "";
+      document.getElementById("userName").value = "";
+      document.getElementById("userPassword").value = "";
+      document.getElementById("userRole").value = "Administrator"; // Default role
+      toast("Form cleared for new user entry.");
+    }
+
+    function saveUser() {
+      const userId = document.getElementById("userId").value;
+      const username = document.getElementById("userName").value.trim();
+      const password = document.getElementById("userPassword").value;
+      const role = document.getElementById("userRole").value;
+
+      if (!username || !password) return toast("Username and password are required.");
+
+      if (userId) {
+        // Update existing user
+        const existingUserIndex = db.users.findIndex((item) => item.id === userId);
+        if (existingUserIndex >= 0) {
+          db.users[existingUserIndex].username = username;
+          db.users[existingUserIndex].password = password;
+          db.users[existingUserIndex].role = role;
+        }
+      } else {
+        // Add new user
+        db.users.push({ id: id(), username, password, role });
+      }
+      
+      newUser(); // Clear form after saving
+      save();
+      toast("User saved");
+    }
+
+    function editUser(userId) {
+      const u = db.users.find((item) => item.id === userId);
+      if (!u) return toast("User not found.");
+      document.getElementById("userId").value = u.id;
+      document.getElementById("userName").value = u.username;
+      document.getElementById("userPassword").value = u.password; // Populate password for editing
+      document.getElementById("userRole").value = u.role;
+      toast(`Editing user: ${u.username}`);
+    }
+
+    function deleteUser(userId) {
+      if (!confirm("Are you sure you want to delete this user?")) return;
+      db.users = db.users.filter((item) => item.id !== userId);
+      save();
+      toast("User deleted.");
+    }
+
+    function renderUsers() {
+      document.getElementById("userTable").innerHTML = table(["Username", "Role", "Action"], db.users.map((u) => [
+        esc(u.username),
+        esc(u.role),
+        `<button class="secondary" onclick="editUser('${u.id}')">Edit</button> <button class="danger" onclick="deleteUser('${u.id}')">Delete</button>`
+      ]));
+    }
+
+    function saveSettings() {
+      const get = (id) => document.getElementById(id).value;
+      db.settings = { schoolName: get("setSchoolName"), phone: get("setPhone"), email: get("setEmail"), session: get("setSession"), term: get("setTerm"), daysOpen: Number(get("setDaysOpen") || 0), nextTermBegins: get("setNextTerm"), address: get("setAddress"), principalComment: get("setPrincipalComment"), directorName: get("setDirectorName"), directorPhone: get("setDirectorPhone") };
+      save();
+      logActivity("Settings Updated", `Term: ${db.settings.term}, Session: ${db.settings.session}`);
+      toast("Settings saved");
+    }
+    function renderActivityLog() {
+      if (!db.auditLog) db.auditLog = [];
+      const logs = db.auditLog;
+
+      // Populate filter dropdowns
+      const userSel = document.getElementById("logFilterUser");
+      const actionSel = document.getElementById("logFilterAction");
+      if (userSel && actionSel) {
+        const currentUserFilter = userSel.value;
+        const currentActionFilter = actionSel.value;
+        const users = [...new Set(logs.map(l => l.username))].sort();
+        const actions = [...new Set(logs.map(l => l.action))].sort();
+        userSel.innerHTML = `<option value="">All Users</option>` + users.map(u => `<option${u === currentUserFilter ? " selected" : ""}>${esc(u)}</option>`).join("");
+        actionSel.innerHTML = `<option value="">All Actions</option>` + actions.map(a => `<option${a === currentActionFilter ? " selected" : ""}>${esc(a)}</option>`).join("");
+      }
+
+      const filterUser = userSel?.value || "";
+      const filterAction = actionSel?.value || "";
+      const filterSearch = (document.getElementById("logFilterSearch")?.value || "").toLowerCase();
+
+      const filtered = logs.filter(l =>
+        (!filterUser || l.username === filterUser) &&
+        (!filterAction || l.action === filterAction) &&
+        (!filterSearch || `${l.details} ${l.username} ${l.action}`.toLowerCase().includes(filterSearch))
+      );
+
+      const rows = filtered.slice(0, 300).map(l => {
+        const d = new Date(l.timestamp);
+        const dateStr = isNaN(d) ? l.timestamp : `${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+        const actionColor = l.action.includes("Delet") ? "#c62828" : l.action.includes("Login") || l.action.includes("Logout") ? "#1565c0" : l.action.includes("Approved") ? "#2e7d32" : "#555";
+        return [
+          esc(dateStr),
+          esc(l.username),
+          esc(l.role),
+          `<span style="color:${actionColor};font-weight:600">${esc(l.action)}</span>`,
+          esc(l.details)
+        ];
+      });
+      const tableEl = document.getElementById("activityLogTable");
+      if (tableEl) {
+        tableEl.innerHTML = rows.length
+          ? `<p style="color:#888;font-size:.85em;margin-bottom:8px">Showing ${rows.length} of ${filtered.length} entries (max 300 displayed)</p>` + table(["Time", "User", "Role", "Action", "Details"], rows)
+          : `<p class="hint">No log entries found.</p>`;
+      }
+    }
+
+    function clearActivityLog() {
+      if (!confirm("Clear all activity log entries? This cannot be undone.")) return;
+      db.auditLog = [];
+      save();
+      renderActivityLog();
+      toast("Activity log cleared.");
+    }
+
+    function renderSettings() {
+      const set = (id, val) => document.getElementById(id).value = val;
+      set("setSchoolName", db.settings.schoolName);
+      set("setPhone", db.settings.phone);
+      set("setSession", db.settings.session);
+      set("setTerm", db.settings.term);
+      set("setDaysOpen", db.settings.daysOpen);
+      set("setEmail", db.settings.email || "");
+      set("setNextTerm", db.settings.nextTermBegins);
+      set("setAddress", db.settings.address);
+      set("setPrincipalComment", db.settings.principalComment);
+      set("setDirectorName", db.settings.directorName || "");
+      set("setDirectorPhone", db.settings.directorPhone || "");
+    }
+
+    function studentReportCard(s, filterTerm, filterSession) {
+      // Scores scoped to the selected term/session (or all if not specified)
+      const termScores = db.scores.filter(sc =>
+        (!filterTerm || sc.term === filterTerm) &&
+        (!filterSession || sc.session === filterSession)
+      );
+      const reportLabel = { term: filterTerm || db.settings.term, session: filterSession || db.settings.session };
+
+      // ── helpers (local) ──────────────────────────────────────────────────
+      function gradeNg(t) {
+        t = Math.max(0, Math.min(100, Number(t || 0)));
+        if (t >= 75) return { grade: "A1", remark: "Excellent",  color: "#0d47a1" };
+        if (t >= 70) return { grade: "B2", remark: "V. Good",    color: "#1b5e20" };
+        if (t >= 65) return { grade: "B3", remark: "Good",       color: "#2e7d32" };
+        if (t >= 60) return { grade: "C4", remark: "Good",       color: "#e65100" };
+        if (t >= 55) return { grade: "C5", remark: "Credit",     color: "#bf360c" };
+        if (t >= 50) return { grade: "C6", remark: "Credit",     color: "#6d4c41" };
+        if (t >= 45) return { grade: "D7", remark: "Pass",       color: "#4a148c" };
+        if (t >= 40) return { grade: "E8", remark: "Pass",       color: "#880e4f" };
+        return            { grade: "F9", remark: "Fail",         color: "#b71c1c" };
+      }
+      function ordinal(n) {
+        n = Number(n) || 0;
+        const s2 = ["th","st","nd","rd"], v = n % 100;
+        return n + (s2[(v - 20) % 10] || s2[v] || s2[0]);
+      }
+      function splitCA(sc) {
+        if (sc.ca1 != null && sc.ca2 != null) return [sc.ca1, sc.ca2, "—"];
+        const a = Math.round((sc.ca || 0) / 2);
+        return [a, (sc.ca || 0) - a, "—"];
+      }
+      function subjectStats(subjectId) {
+        const ids = db.students.filter(st => st.classId === s.classId).map(st => st.id);
+        const vals = termScores.filter(sc => sc.subjectId === subjectId && ids.includes(sc.studentId)).map(sc => sc.total);
+        if (!vals.length) return { high: "—", low: "—", avg: "—" };
+        return { high: Math.max(...vals), low: Math.min(...vals), avg: (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) };
+      }
+      function subjectPos(subjectId) {
+        const ids = db.students.filter(st => st.classId === s.classId).map(st => st.id);
+        const sorted = termScores.filter(sc => sc.subjectId === subjectId && ids.includes(sc.studentId)).sort((a,b)=>b.total-a.total);
+        const i = sorted.findIndex(sc => sc.studentId === s.id);
+        return i >= 0 ? ordinal(i + 1) : "—";
+      }
+
+      // ── data ─────────────────────────────────────────────────────────────
+      const scores     = termScores.filter(sc => sc.studentId === s.id);
+      const totalScore = scores.reduce((sum, sc) => sum + sc.total, 0);
+      const avg        = scores.length ? totalScore / scores.length : 0;
+      const rankData   = rankedStudents(s.classId);
+      const rank       = rankData.find(item => item.id === s.id)?.position || 0;
+      const classSize  = rankData.length;
+      const fee        = db.fees.find(item => item.studentId === s.id);
+      const mandatory  = fee?.amountDue || 0;
+      const paid       = fee?.amountPaid || 0;
+      const payable    = Math.max(0, mandatory - paid);
+      const attPresent = db.attendance.filter(a => a.studentId === s.id && a.status === "Present").length;
+      const avgG       = gradeNg(avg);
+      const totalObtainable = scores.length * 100;
+
+      // Grade tally
+      const tally = { A1:0, B2:0, B3:0, C4:0, C5:0, C6:0, D7:0, E8:0, F9:0 };
+      scores.forEach(sc => { const g = gradeNg(sc.total).grade; if (g in tally) tally[g]++; });
+
+      // Photo
+      const photoHtml = s.photo
+        ? `<img src="${s.photo}" style="width:76px;height:88px;object-fit:cover;border:2px solid #bbb;border-radius:3px">`
+        : `<div style="width:76px;height:88px;background:#e8edf2;display:flex;align-items:center;justify-content:center;font-size:10px;color:#999;border:2px dashed #bbb;border-radius:3px">PHOTO</div>`;
+
+      // Form teacher auto-comment
+      const formComment = avg >= 70
+        ? `${s.firstName} is performing excellently. Keep up the outstanding work!`
+        : avg >= 60 ? `${s.firstName} had a very good result. Continued hard work will yield even better outcomes.`
+        : avg >= 50 ? `${s.firstName} showed good effort this term. More dedication is encouraged.`
+        : avg >= 40 ? `${s.firstName} needs to put in more effort. Regular revision is strongly advised.`
+        : `${s.firstName} must improve significantly. Extra lessons and teacher guidance are recommended.`;
+
+      // Score rows
+      const GRADES_ORDER = ["A1","B2","B3","C4","C5","C6","D7","E8","F9"];
+      const scoreRows = scores.map(sc => {
+        const [ca1, ca2, ca3] = splitCA(sc);
+        const st = subjectStats(sc.subjectId);
+        const pos = subjectPos(sc.subjectId);
+        const gObj = gradeNg(sc.total);
+        return `<tr style="border-bottom:1px solid #ddd">
+          <td style="padding:4px 6px;text-align:left;font-weight:600;border-right:1px solid #ddd">${esc(subject(sc.subjectId).name)}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${ca1}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${ca2}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${sc.exam}</td>
+          <td style="padding:4px 3px;text-align:center;font-weight:800;border-right:1px solid #ddd">${sc.total}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${st.high}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${st.low}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${st.avg}</td>
+          <td style="padding:4px 3px;text-align:center;border-right:1px solid #ddd">${pos}</td>
+          <td style="padding:4px 3px;text-align:center"><span style="background:${gObj.color};color:#fff;padding:2px 5px;border-radius:3px;font-weight:800;font-size:10px;white-space:nowrap">${gObj.grade}</span></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="10" style="text-align:center;padding:10px;color:#999;font-style:italic">No scores recorded for this term</td></tr>`;
+
+      const thStyle = "padding:4px 3px;text-align:center;border:1px solid #bbb;font-size:10px;font-weight:700;background:#dce8f7";
+
+      return `<div style="background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;width:100%;max-width:820px;margin:0 auto;border:1px solid #aaa">
+
+        <!-- HEADER -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:2px solid #1565c0">
+          <div style="display:flex;align-items:center;gap:10px">
+            <img src="assets/mms-logo.jpg" style="width:62px;height:62px;object-fit:contain;border-radius:4px">
+            <div>
+              <div style="font-size:19px;font-weight:900;color:#1565c0;line-height:1.1">${esc(db.settings.schoolName)}</div>
+              <div style="font-size:10px;color:#555;margin-top:1px">${esc(db.settings.address)}</div>
+              <div style="font-size:10px;color:#c66b00;font-style:italic;margin-top:1px">Motto: Learning For Brighter Future</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:10px;color:#555;line-height:1.9">
+            ${db.settings.email ? `<div>EMAIL: ${esc(db.settings.email)}</div>` : ""}
+            ${db.settings.phone ? `<div>TEL: ${esc(db.settings.phone)}</div>` : ""}
+          </div>
+        </div>
+
+        <!-- BLUE BANNER -->
+        <div style="background:#1565c0;color:#fff;text-align:center;padding:5px 8px;font-size:11px;font-weight:800;letter-spacing:0.8px">
+          TERMINAL ACADEMIC PROGRESS REPORT &bull; ${esc(reportLabel.term).toUpperCase()} ${esc(reportLabel.session)} SESSION
+        </div>
+
+        <!-- STUDENT INFO STRIP -->
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;background:#f0f4f9;border-bottom:1px solid #c8d8ea">
+          ${photoHtml}
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:900;color:#1565c0;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">${esc(fullName(s))}</div>
+            <div style="display:flex;gap:0;flex-wrap:wrap">
+              <div style="margin-right:20px"><div style="font-size:9px;color:#888;font-weight:700;text-transform:uppercase">Admission No.</div><div style="font-weight:700;font-size:11px">${esc(s.regNo)}</div></div>
+              <div style="margin-right:20px"><div style="font-size:9px;color:#888;font-weight:700;text-transform:uppercase">Gender</div><div style="font-weight:700;font-size:11px">${esc(s.gender || "—")}</div></div>
+              <div style="margin-right:20px"><div style="font-size:9px;color:#888;font-weight:700;text-transform:uppercase">Parent / Guardian</div><div style="font-weight:700;font-size:11px">${esc(s.parentPhone || "—")}</div></div>
+              <div style="margin-right:20px"><div style="font-size:9px;color:#888;font-weight:700;text-transform:uppercase">Class</div><div style="font-weight:700;font-size:11px">${esc(cls(s.classId).name)}</div></div>
+              <div><div style="font-size:9px;color:#888;font-weight:700;text-transform:uppercase">Attendance</div><div style="font-weight:700;font-size:11px">${attPresent} / ${db.settings.daysOpen}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BODY: LEFT + RIGHT -->
+        <div style="display:flex;align-items:flex-start">
+
+          <!-- LEFT MAIN -->
+          <div style="flex:1;min-width:0;padding:8px 10px;border-right:1px solid #ddd">
+
+            <!-- COGNITIVE ASSESSMENT SUMMARY -->
+            <div style="background:#1565c0;color:#fff;padding:3px 7px;font-size:10px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">COGNITIVE ASSESSMENT SUMMARY</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px">
+              <thead>
+                <tr>
+                  <th style="padding:4px 6px;text-align:left;border:1px solid #bbb;font-size:10px;font-weight:700;background:#dce8f7">Subject</th>
+                  <th style="${thStyle}">CA1</th>
+                  <th style="${thStyle}">CA2</th>
+                  <th style="${thStyle}">Exams</th>
+                  <th style="${thStyle}">Total</th>
+                  <th style="${thStyle}">High</th>
+                  <th style="${thStyle}">Low</th>
+                  <th style="${thStyle}">Avg</th>
+                  <th style="${thStyle}">Pos</th>
+                  <th style="${thStyle}">Grd</th>
+                </tr>
+              </thead>
+              <tbody>${scoreRows}</tbody>
+            </table>
+
+            <!-- GRADE ANALYSIS -->
+            <div style="background:#1565c0;color:#fff;padding:3px 7px;font-size:10px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">GRADE ANALYSIS</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px">
+              <tr style="background:#dce8f7">
+                <td style="padding:4px 6px;border:1px solid #bbb;font-weight:700;font-size:10px">Grade</td>
+                ${GRADES_ORDER.map(g=>`<td style="text-align:center;padding:4px 3px;border:1px solid #bbb;font-weight:700;font-size:10px">${g}</td>`).join("")}
+              </tr>
+              <tr>
+                <td style="padding:4px 6px;border:1px solid #bbb;font-weight:700;font-size:10px">Count</td>
+                ${GRADES_ORDER.map(g=>`<td style="text-align:center;padding:4px 3px;border:1px solid #bbb;font-size:11px">${tally[g]}</td>`).join("")}
+              </tr>
+            </table>
+
+            <!-- PERFORMANCE SUMMARY -->
+            <div style="background:#1565c0;color:#fff;padding:3px 7px;font-size:10px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">PERFORMANCE SUMMARY</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px">
+              <tr>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600;width:30%">Total Obtained</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:800;width:20%">${totalScore}</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600;width:30%">Avg. Grade</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:800;width:20%">${avgG.grade}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600">Total Obtainable</td>
+                <td style="padding:4px 8px;border:1px solid #bbb">${totalObtainable}</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600">Avg. Remarks</td>
+                <td style="padding:4px 8px;border:1px solid #bbb">${avgG.remark}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600">Class Population</td>
+                <td style="padding:4px 8px;border:1px solid #bbb">${classSize}</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600">Position</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:800">${ordinal(rank)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:600">Average Score</td>
+                <td style="padding:4px 8px;border:1px solid #bbb;font-weight:800" colspan="3">${avg.toFixed(2)}</td>
+              </tr>
+            </table>
+
+            <!-- COMMENTS -->
+            <div style="border:1px solid #bbb;padding:5px 9px;margin-bottom:7px">
+              <div style="font-weight:800;font-size:10px;margin-bottom:2px">Form Master's Comment:</div>
+              <div style="font-style:italic;font-size:11px;color:#333">${formComment}</div>
+            </div>
+            <div style="border:1px solid #bbb;padding:5px 9px;margin-bottom:8px">
+              <div style="font-weight:800;font-size:10px;margin-bottom:2px">Principal's Comment:</div>
+              <div style="font-style:italic;font-size:11px;color:#333">${esc(db.settings.principalComment)}</div>
+            </div>
+            <div style="font-size:11px;font-weight:800;color:#1565c0">
+              Next Term Begins: <span style="color:#c62828">${esc(db.settings.nextTermBegins || "To Be Announced")}</span>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR -->
+          <div style="width:172px;min-width:172px;padding:8px 7px;font-size:10px">
+
+            <!-- AFFECTIVE DOMAIN -->
+            <div style="background:#1565c0;color:#fff;padding:3px 6px;font-size:9px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">AFFECTIVE DOMAIN</div>
+            <div style="font-size:10px;color:#999;margin-bottom:7px;padding:2px 2px 4px;border-bottom:1px solid #eee">NO DATA</div>
+
+            <!-- PSYCHOMOTOR SKILLS -->
+            <div style="background:#1565c0;color:#fff;padding:3px 6px;font-size:9px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">PSYCHOMOTOR SKILLS</div>
+            <div style="font-size:10px;color:#999;margin-bottom:7px;padding:2px 2px 4px;border-bottom:1px solid #eee">NO DATA</div>
+
+            <!-- RATING KEY -->
+            <div style="background:#1565c0;color:#fff;padding:3px 6px;font-size:9px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">RATING KEY</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:7px">
+              ${[["5","Excellent"],["4","V. Good"],["3","Good"],["2","Fair"],["1","Poor"]].map(([n,r])=>`<tr><td style="padding:2px 4px;border:1px solid #ddd;font-weight:700">${n}</td><td style="padding:2px 4px;border:1px solid #ddd">${r}</td></tr>`).join("")}
+            </table>
+
+            <!-- NEXT TERM FEE -->
+            <div style="background:#1565c0;color:#fff;padding:3px 6px;font-size:9px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">NEXT TERM FEE</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:7px">
+              <tr><td style="padding:2px 4px;border:1px solid #ddd">TOTAL MANDATORY</td><td style="padding:2px 4px;border:1px solid #ddd;text-align:right;font-weight:700">&#8358;${money(mandatory)}</td></tr>
+              <tr><td style="padding:2px 4px;border:1px solid #ddd">TOTAL OPTIONAL</td><td style="padding:2px 4px;border:1px solid #ddd;text-align:right">&#8358;0</td></tr>
+              <tr style="background:#fff3e0"><td style="padding:2px 4px;border:1px solid #ddd;font-weight:700">TOTAL PAYABLE</td><td style="padding:2px 4px;border:1px solid #ddd;text-align:right;font-weight:800">&#8358;${money(payable)}</td></tr>
+            </table>
+
+            <!-- GRADING LEGEND -->
+            <div style="background:#1565c0;color:#fff;padding:3px 6px;font-size:9px;font-weight:800;letter-spacing:0.5px;margin-bottom:3px">GRADING LEGEND</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px">
+              ${[["A1","75-100","Excellent"],["B2","70-74","V. Good"],["B3","65-69","Good"],["C4","60-64","Good"],["C5","55-59","Credit"],["C6","50-54","Credit"],["D7","45-49","Pass"],["E8","40-44","Pass"],["F9","0-39","Fail"]].map(([g,r,l])=>`<tr><td style="padding:2px 3px;border:1px solid #ddd;font-weight:800">${g}</td><td style="padding:2px 3px;border:1px solid #ddd">${r}</td><td style="padding:2px 3px;border:1px solid #ddd">${l}</td></tr>`).join("")}
+            </table>
+
+            <!-- QR CODE -->
+            <div style="text-align:center;margin-top:4px">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent(s.regNo+'|'+db.settings.schoolName+'|'+db.settings.session+'|'+db.settings.term)}" style="width:88px;height:88px;border:2px solid #ddd;border-radius:3px">
+              <div style="font-size:9px;color:#999;margin-top:2px;font-weight:700">SCAN TO VERIFY</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+    function idCard(s) {
+      const photoHtml = s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : "PHOTO";
+      return `<div class="id-card"><div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:8px;align-items:center"><img class="id-logo" src="assets/mms-logo.jpg" alt="Madarkaci Model School logo"><div><strong>${esc(db.settings.schoolName)}</strong><br><span class="hint">Student Identity Card</span></div></div><div class="photo">${photoHtml}</div></div><hr><strong>${esc(fullName(s))}</strong><br>Reg No: ${esc(s.regNo)}<br>Class: ${esc(cls(s.classId).name)}<br>Gender: ${esc(s.gender)}<br>Parent Phone: ${esc(s.parentPhone)}</div>`;
+    }
+
+    function idCardBack() {
+      const st = db.settings;
+      return `<div class="id-card id-back">
+        <div style="text-align:center;margin-bottom:6px">
+          <img class="id-logo" src="assets/mms-logo.jpg" alt="logo" style="display:block;margin:0 auto 4px">
+          <strong style="font-size:11px">${esc(st.schoolName)}</strong><br>
+          <span class="hint" style="font-style:italic">Learning For Brighter Future</span>
+        </div>
+        <hr>
+        <div style="font-size:10px;line-height:1.7;color:#333">
+          ${st.address ? `📍 ${esc(st.address)}<br>` : ""}
+          ${st.phone ? `📞 ${esc(st.phone)}<br>` : ""}
+          ${st.email ? `✉️ ${esc(st.email)}<br>` : ""}
+          ${(st.directorName || st.directorPhone) ? `<hr style="margin:5px 0;border-color:#ddd">
+          <strong>Director:</strong> ${esc(st.directorName || "")}${st.directorPhone ? `<br>📞 ${esc(st.directorPhone)}` : ""}` : ""}
+        </div>
+        <hr>
+        <div style="font-size:9px;color:#777;text-align:center;margin-top:4px">If found, please return to school.</div>
+      </div>`;
+    }
+
+    function printIdCardWindow(pairs, title) {
+      const w = window.open("", "_blank", "width=780,height=500");
+      const rowsHtml = pairs.map(([front, back]) =>
+        `<div class="card-row">${front}${back}</div>`
+      ).join("");
+      w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>
+        body{margin:0;padding:16px;font-family:Arial,sans-serif;font-size:12px;background:#fff}
+        .card-row{display:flex;gap:18px;margin-bottom:16px;page-break-inside:avoid}
+        .id-card{border:2px solid #1565c0;border-radius:10px;padding:12px;width:280px;box-sizing:border-box;flex-shrink:0}
+        .id-back{border-color:#0d47a1;background:#f5f8ff}
+        .id-card hr{border:none;border-top:1px solid #ccc;margin:7px 0}
+        .id-logo{width:42px;height:42px;object-fit:contain;border-radius:4px}
+        .photo{width:68px;height:76px;border:1px solid #ccc;border-radius:5px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:10px;color:#aaa;overflow:hidden;flex-shrink:0}
+        .photo img{width:100%;height:100%;object-fit:cover}
+        .hint{font-size:10px;color:#666}
+        .badge{display:inline-block;background:#1565c0;color:#fff;border-radius:4px;padding:2px 6px;font-size:10px;margin-top:3px}
+        @media print{body{padding:4px}.card-row{break-inside:avoid}}
+      </style></head><body>${rowsHtml}<script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function buildStudentFront(s) {
+      const photoHtml = s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : "PHOTO";
+      return `<div class="id-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+          <div style="display:flex;gap:7px;align-items:center">
+            <img class="id-logo" src="assets/mms-logo.jpg" alt="logo">
+            <div><strong style="font-size:11px">${esc(db.settings.schoolName)}</strong><br><span class="hint">Student Identity Card</span></div>
+          </div>
+          <div class="photo">${photoHtml}</div>
+        </div>
+        <hr>
+        <strong>${esc(fullName(s))}</strong><br>
+        Reg No: ${esc(s.regNo)}<br>
+        Class: ${esc(cls(s.classId).name)}<br>
+        Gender: ${esc(s.gender)}<br>
+        Parent Phone: ${esc(s.parentPhone)}<br>
+        Session: ${esc(db.settings.session)}
+      </div>`;
+    }
+
+    function printStudentIdCard(studentId) {
+      const s = student(studentId);
+      if (!s) return toast("Student not found");
+      printIdCardWindow([[buildStudentFront(s), idCardBack()]], `ID Card — ${fullName(s)}`);
+    }
+
+    function printStaffIdCard(staffId) {
+      const s = db.staff.find(x => x.id === staffId);
+      if (!s) return toast("Staff not found");
+      const photoHtml = s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : "PHOTO";
+      const front = `<div class="id-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+          <div style="display:flex;gap:7px;align-items:center">
+            <img class="id-logo" src="assets/mms-logo.jpg" alt="logo">
+            <div><strong style="font-size:11px">${esc(db.settings.schoolName)}</strong><br><span class="hint">Staff Identity Card</span></div>
+          </div>
+          <div class="photo">${photoHtml}</div>
+        </div>
+        <hr>
+        <strong>${esc(fullName(s))}</strong><br>
+        Staff No: ${esc(s.staffNo)}<br>
+        Role: ${esc(s.role)}<br>
+        Phone: ${esc(s.phone)}<br>
+        <span class="badge">${esc(s.role)}</span>
+      </div>`;
+      printIdCardWindow([[front, idCardBack()]], `ID Card — ${fullName(s)}`);
+    }
+    function renderClassIdCards(classId) {
+      if (!classId) return `<p class="hint">Please select a class to view bulk ID cards.</p>`;
+      const students = db.students.filter(st => st.classId === classId && st.status !== "Graduated");
+      if (!students.length) return `<p class="hint">No active students found in this class.</p>`;
+      const back = idCardBack();
+      const rows = students.map(s => {
+        const photoHtml = s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">` : "PHOTO";
+        return `<div style="display:inline-flex;gap:10px;margin:0 0 12px 0;vertical-align:top;page-break-inside:avoid">
+          <div class="id-card">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+              <div style="display:flex;gap:7px;align-items:center">
+                <img class="id-logo" src="assets/mms-logo.jpg" alt="logo">
+                <div><strong style="font-size:10px">${esc(db.settings.schoolName)}</strong><br><span class="hint">Student Identity Card</span></div>
+              </div>
+              <div class="photo">${photoHtml}</div>
+            </div>
+            <hr>
+            <strong style="font-size:11px">${esc(fullName(s))}</strong><br>
+            Reg No: ${esc(s.regNo)}<br>
+            Class: ${esc(cls(s.classId).name)}<br>
+            Gender: ${esc(s.gender)}<br>
+            Parent: ${esc(s.parentPhone)}<br>
+            Session: ${esc(db.settings.session)}
+          </div>${back}
+        </div>`;
+      }).join("");
+      return `<style>
+        .id-card{border:2px solid #1565c0;border-radius:9px;padding:10px;width:250px;box-sizing:border-box;font-size:11px;display:inline-block;vertical-align:top}
+        .id-back{border-color:#0d47a1;background:#f5f8ff}
+        .id-card hr{border:none;border-top:1px solid #ccc;margin:6px 0}
+        .id-logo{width:38px;height:38px;object-fit:contain;border-radius:4px}
+        .photo{width:62px;height:70px;border:1px solid #ccc;border-radius:4px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:9px;color:#aaa;overflow:hidden;flex-shrink:0}
+        .photo img{width:100%;height:100%;object-fit:cover}
+        .hint{font-size:9px;color:#666}
+      </style>
+      <h3 style="text-align:center;margin-bottom:14px">ID Cards — ${esc(cls(classId).name)} (${students.length} students)</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">${rows}</div>`;
+    }
+
+    function certificate(s) {
+      return `<div class="report-box" style="text-align:center;min-height:360px;display:grid;place-items:center"><div><img class="report-logo" src="assets/mms-logo.jpg" alt="Madarkaci Model School logo"><h2>${esc(db.settings.schoolName)}</h2><h3>Certificate of Student Record</h3><p>Motto: Learning For Brighter Future</p><p>This certifies that</p><h2>${esc(fullName(s))}</h2><p>with admission number <strong>${esc(s.regNo)}</strong> is a registered student of ${esc(cls(s.classId).name)}.</p><p>Session: ${esc(db.settings.session)}</p><br><p>Principal Signature __________________</p></div></div>`;
+    }
+function classBroadsheet(classId) {
+      if (!classId) return `<p class="hint">Please select a class to view the broadsheet.</p>`;
+      const subjects = db.subjects.filter(sub => sub.classId === classId);
+      const students = db.students.filter(st => st.classId === classId);
+      if (!students.length) return `<p class="hint">No students found in this class.</p>`;
+      if (!subjects.length) return `<p class="hint">No subjects found for this class.</p>`;
+
+      // Compute totals per student for ranking
+      const studentTotals = students.map(st => {
+        const scores = db.scores.filter(sc => sc.studentId === st.id);
+        const tot = scores.reduce((s, sc) => s + sc.total, 0);
+        return { id: st.id, tot };
+      }).sort((a, b) => b.tot - a.tot);
+      const posMap = {};
+      studentTotals.forEach((x, i) => { posMap[x.id] = i + 1; });
+
+      function gradeNg(t) {
+        t = Math.max(0, Math.min(100, Number(t || 0)));
+        if (t >= 75) return "A1"; if (t >= 70) return "B2"; if (t >= 65) return "B3";
+        if (t >= 60) return "C4"; if (t >= 55) return "C5"; if (t >= 50) return "C6";
+        if (t >= 45) return "D7"; if (t >= 40) return "E8"; return "F9";
+      }
+
+      const cell  = "padding:3px 5px;border:1px solid #bbb;text-align:center;white-space:nowrap";
+      const hCell = "padding:4px 5px;border:1px solid #999;text-align:center;font-size:10px;font-weight:700;background:#dce8f7";
+      const hTop  = "padding:4px 5px;border:1px solid #999;text-align:center;font-size:10px;font-weight:800;background:#1565c0;color:#fff";
+      const lCell = "padding:3px 5px;border:1px solid #bbb;text-align:left;font-weight:600";
+
+      // Header row 1: S/N | Reg No | Name | [Subject colspan=4 each] | Tot | Avg | Pos | Grd
+      const hRow1 = `
+        <th style="${hCell}" rowspan="2">S/N</th>
+        <th style="${hCell}" rowspan="2">Reg No</th>
+        <th style="${hCell};text-align:left" rowspan="2">Student Name</th>
+        ${subjects.map(sub => `<th style="${hTop}" colspan="4">${esc(sub.name)}</th>`).join("")}
+        <th style="${hCell}" rowspan="2">Total</th>
+        <th style="${hCell}" rowspan="2">Avg</th>
+        <th style="${hCell}" rowspan="2">Pos</th>
+        <th style="${hCell}" rowspan="2">Grd</th>`;
+
+      // Header row 2: CA1 | CA2 | Exam | Tot (repeated per subject)
+      const hRow2 = subjects.map(() =>
+        `<th style="${hCell}">CA1</th><th style="${hCell}">CA2</th><th style="${hCell}">Exam</th><th style="${hCell}">Tot</th>`
+      ).join("");
+
+      // Data rows
+      const dataRows = students.map((st, idx) => {
+        const scores = db.scores.filter(sc => sc.studentId === st.id);
+        let grandTotal = 0;
+        const subCells = subjects.map(sub => {
+          const sc = scores.find(s => s.subjectId === sub.id);
+          const ca1 = sc?.ca1 ?? (sc ? Math.round((sc.ca || 0) / 2) : "—");
+          const ca2 = sc?.ca2 ?? (sc ? (sc.ca || 0) - Math.round((sc.ca || 0) / 2) : "—");
+          const exam = sc?.exam ?? "—";
+          const tot = sc?.total ?? "—";
+          if (sc) grandTotal += sc.total;
+          return `<td style="${cell}">${ca1}</td><td style="${cell}">${ca2}</td><td style="${cell}">${exam}</td><td style="${cell};font-weight:700">${tot}</td>`;
+        }).join("");
+        const avg = scores.length ? grandTotal / scores.length : 0;
+        const pos = posMap[st.id] || "—";
+        const grd = scores.length ? gradeNg(avg) : "—";
+        const rowBg = idx % 2 === 0 ? "#fff" : "#f5f8fc";
+        return `<tr style="background:${rowBg};font-size:11px">
+          <td style="${cell}">${idx + 1}</td>
+          <td style="${cell}">${esc(st.regNo)}</td>
+          <td style="${lCell}">${esc(fullName(st))}</td>
+          ${subCells}
+          <td style="${cell};font-weight:800">${grandTotal}</td>
+          <td style="${cell}">${avg.toFixed(1)}</td>
+          <td style="${cell};font-weight:800">${pos}</td>
+          <td style="${cell};font-weight:800">${grd}</td>
+        </tr>`;
+      }).join("");
+
+      // Class average footer row
+      const footCells = subjects.map(sub => {
+        const vals = db.scores.filter(sc => sc.subjectId === sub.id && students.map(st=>st.id).includes(sc.studentId));
+        const avgCA1 = vals.length ? (vals.reduce((s,v)=>(s + (v.ca1 ?? Math.round((v.ca||0)/2))), 0) / vals.length).toFixed(1) : "—";
+        const avgCA2 = vals.length ? (vals.reduce((s,v)=>(s + (v.ca2 ?? ((v.ca||0) - Math.round((v.ca||0)/2)))), 0) / vals.length).toFixed(1) : "—";
+        const avgEx  = vals.length ? (vals.reduce((s,v)=>s+(v.exam||0), 0) / vals.length).toFixed(1) : "—";
+        const avgTot = vals.length ? (vals.reduce((s,v)=>s+(v.total||0), 0) / vals.length).toFixed(1) : "—";
+        return `<td style="${cell};background:#f0f4f9">${avgCA1}</td><td style="${cell};background:#f0f4f9">${avgCA2}</td><td style="${cell};background:#f0f4f9">${avgEx}</td><td style="${cell};background:#f0f4f9;font-weight:700">${avgTot}</td>`;
+      }).join("");
+
+      const allScores = db.scores.filter(sc => students.map(st=>st.id).includes(sc.studentId));
+      const overallAvg = allScores.length ? (allScores.reduce((s,sc)=>s+sc.total,0)/allScores.length).toFixed(1) : "—";
+
+      return `
+        <h3 style="text-align:center;margin:10px 0 4px;font-size:14px;color:#1565c0">CLASS BROADSHEET</h3>
+        <p style="text-align:center;font-size:12px;margin:0 0 10px">
+          Class: <strong>${esc(cls(classId).name)}</strong> &nbsp;|&nbsp;
+          Session: <strong>${esc(db.settings.session)}</strong> &nbsp;|&nbsp;
+          Term: <strong>${esc(db.settings.term)}</strong>
+        </p>
+        <div style="overflow-x:auto">
+        <table style="border-collapse:collapse;font-size:11px;width:100%">
+          <thead>
+            <tr>${hRow1}</tr>
+            <tr>${hRow2}</tr>
+          </thead>
+          <tbody>${dataRows}</tbody>
+          <tfoot>
+            <tr style="font-size:11px;background:#e8f0fe">
+              <td colspan="3" style="${lCell};background:#e8f0fe;font-weight:800">Class Average</td>
+              ${footCells}
+              <td style="${cell};background:#e8f0fe;font-weight:800">${overallAvg}</td>
+              <td style="${cell};background:#e8f0fe">${overallAvg}</td>
+              <td style="${cell};background:#e8f0fe">—</td>
+              <td style="${cell};background:#e8f0fe">—</td>
+            </tr>
+          </tfoot>
+        </table>
+        </div>`;
+    }
+
+function renderReports() {
+       const type = document.getElementById("reportType").value;
+       const studentId = document.getElementById("reportStudent").value;
+
+       // Determine which students this user is allowed to see
+       let allowedStudents = db.students;
+       if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+         const assignedClasses = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+         allowedStudents = db.students.filter((st) => assignedClasses.includes(st.classId));
+       }
+
+       const s = (studentId ? student(studentId) : null) || allowedStudents[0] || db.students[0];
+       let classId = document.getElementById("reportClass").value || s?.classId || "";
+       let html = "";
+
+       const schoolHeader = `
+         <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 10px;">
+           <img src="assets/mms-logo.jpg" style="height: 60px; margin-bottom: 5px;">
+           <h2 style="margin: 0; color: var(--green);">${esc(db.settings.schoolName)}</h2>
+           <p style="margin: 3px 0; font-size: 12px;">${esc(db.settings.address)}</p>
+           <p style="margin: 3px 0; font-size: 12px; font-weight: bold;">Email: ${esc(db.settings.email)}</p>
+         </div>`;
+
+       // Filter class/report data for teachers
+       if (currentUser?.role === "Teacher" && currentUser?.staffId && type === "Class Broadsheet") {
+         const assignedClasses = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+         if (assignedClasses.length === 1) {
+           classId = assignedClasses[0];
+         } else if (!assignedClasses.includes(classId)) {
+           classId = "";
+         }
+       }
+
+       const selTerm    = document.getElementById("reportTerm")?.value    || db.settings.term;
+       const selSession = document.getElementById("reportSession")?.value || db.settings.session;
+       if (type === "Student Report Card") {
+         const role = currentUser?.role;
+         const classApproved = isClassApproved(s?.classId, selTerm, selSession);
+         if (!classApproved && role !== "Administrator" && role !== "Exam Officer") {
+           html = `<div style="text-align:center;padding:60px 20px;color:#c62828">
+             <div style="font-size:48px;margin-bottom:12px">🔒</div>
+             <h3 style="color:#c62828;margin-bottom:8px">Report Card Not Yet Approved</h3>
+             <p style="color:#555;max-width:340px;margin:0 auto">The Exam Officer has not yet approved scores for <strong>${esc(cls(s?.classId).name)}</strong> for ${esc(selTerm)}, ${esc(selSession)}.<br><br>Please check back after approval.</p>
+           </div>`;
+         } else {
+           html = studentReportCard(s, selTerm, selSession);
+         }
+       }
+       if (type === "Class Broadsheet") html = schoolHeader + classBroadsheet(classId);
+       if (type === "Academic Performance") html = schoolHeader + `<h3 style="text-align:center; margin-bottom:10px;">Academic Performance Report</h3>` + table(["Class", "Students", "Class Average"], db.classes.map((c) => { const r = rankedStudents(c.id); const avg = r.length ? r.reduce((sum, x) => sum + x.avg, 0) / r.length : 0; return [esc(c.name), r.length, avg.toFixed(2)]; }));
+       if (type === "Attendance Report") html = schoolHeader + `<h3 style="text-align:center; margin-bottom:10px;">Student Attendance Report</h3>` + document.getElementById("attendanceTable").innerHTML;
+       if (type === "Fee Payment Report") html = schoolHeader + `<h3 style="text-align:center; margin-bottom:10px;">Fee Payment Report</h3>` + document.getElementById("feeTable").innerHTML;
+       if (type === "Staff Report") html = schoolHeader + `<h3 style="text-align:center; margin-bottom:10px;">Staff Directory Report</h3>` + document.getElementById("staffTable").innerHTML;
+       if (type === "Admission Report") html = schoolHeader + `<h3 style="text-align:center; margin-bottom:10px;">Student Admission List</h3>` + table(["S/N", "Reg No", "Name", "Class", "Parent", "Phone"], db.students.map((x, i) => [i + 1, esc(x.regNo), esc(fullName(x)), esc(cls(x.classId).name), esc(x.parentName), esc(x.parentPhone)]));
+       if (type === "Student ID Card") html = idCard(s);
+       if (type === "Class ID Cards (Bulk)") html = renderClassIdCards(classId);
+       if (type === "Certificate") html = certificate(s);
+       if (type === "Class List Report") {
+         // Filter class list for teachers
+         if (currentUser?.role === "Teacher" && currentUser?.staffId) {
+           const assignedClasses = [...new Set(db.subjects.filter((subj) => subj.teacherId === currentUser.staffId).map((subj) => subj.classId))];
+           if (!assignedClasses.includes(classId)) classId = assignedClasses[0] || "";
+         }
+         const studentsInClass = db.students
+             .filter((std) => std.classId === classId)
+             .map((std, i) => [
+                 i + 1,
+                 esc(std.regNo),
+                 esc(fullName(std)),
+                 esc(std.gender),
+                 esc(std.dob || "N/A"),
+                 esc(std.parentPhone || "N/A")
+             ]);
+         if (classId && studentsInClass.length > 0) {
+           html = schoolHeader + `<h3 style="margin-top: 15px; text-align:center; border-bottom: 1px solid var(--ink); padding-bottom: 10px;">Class List for ${esc(cls(classId).name)}</h3>` + table(["S/N", "Reg No", "Student Name", "Gender", "Date of Birth", "Parent Phone"], studentsInClass);
+         } else {
+           html = `<p class="hint">No students found for the selected class or class not selected.</p>`;
+         }
+       }
+       document.getElementById("reportOutput").innerHTML = html;
+     }
+    function printCurrentReport() { window.print(); }
+    function downloadCsv() {
+      const csv = currentCsv.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      link.download = "madarkaci-report.csv";
+      link.click();
+    }
+
+    function renderPortal() {
+      const s = db.students.find((item) => item.regNo === document.getElementById("portalRegNo").value.trim());
+      if (!s) return portalOutput.innerHTML = "<p class='hint'>Student not found.</p>";
+      if (!db.published) return portalOutput.innerHTML = "<p class='hint'>Results have not been published.</p>";
+      portalOutput.innerHTML = studentReportCard(s);
+    }
+
+    function saveEvent() {
+      const titleEl = document.getElementById("eventTitle");
+      db.events.push({ 
+        id: id(), date: document.getElementById("eventDate").value || today, 
+        type: document.getElementById("eventType").value, title: titleEl.value 
+      });
+      titleEl.value = "";
+      save();
+      toast("Calendar event saved");
+    }
+    function notifyParents() {
+      notificationOutput.innerHTML = table(["Parent", "Phone", "Message"], db.students.map((s) => [esc(s.parentName), esc(s.parentPhone), `Result/attendance update for ${esc(fullName(s))}`]));
+    }
+    function notifyDebtors() {
+      const debtors = db.fees.filter((fee) => fee.amountPaid < fee.amountDue);
+      notificationOutput.innerHTML = table(["Parent", "Phone", "Balance Message"], debtors.map((fee) => {
+        const s = student(fee.studentId) || {};
+        return [esc(s.parentName), esc(s.parentPhone), `Outstanding fee balance: ${money(fee.amountDue - fee.amountPaid)}`];
+      }));
+    }
+    function renderTools() {
+      document.getElementById("calendarTable").innerHTML = table(["Date", "Type", "Title"], db.events.map((e) => [esc(e.date), esc(e.type), esc(e.title)]));
+    }
+    function backupData() {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      link.download = "madarkaci-school-backup.json";
+      link.click();
+    }
+    function restoreData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        db = JSON.parse(reader.result);
+        save();
+        toast("Backup restored");
+      };
+      reader.readAsText(file);
+    }
+    async function resetDemo() {
+      if (!confirm("Reset all data to the demo records? This will overwrite the server file.")) return;
+      db = JSON.parse(JSON.stringify(seed));
+      await save();
+      toast("Demo data restored");
+    }
+
+    /* ── WEBSITE EDITOR ─────────────────────────── */
+    function renderWebsite() {
+      if (!currentUser || currentUser.role !== 'Administrator') return;
+      const w = db.website || { hero: {}, gallery: [] };
+      const h = w.hero || {};
+
+      document.getElementById('webEyebrow').value   = h.eyebrow   || '';
+      document.getElementById('webHeading').value   = h.heading   || '';
+      document.getElementById('webTagline').value   = h.tagline   || '';
+      document.getElementById('webDescription').value = h.description || '';
+
+      const heroImg = h.heroImage || 'assets/image1.jpg';
+      document.getElementById('webHeroPreview').src = heroImg + '?t=' + Date.now();
+      document.getElementById('webHeroPath').value  = heroImg;
+
+      const gallery = w.gallery || [];
+      const slots = document.getElementById('galleryEditorSlots');
+      slots.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const slide = gallery[i] || { src: 'assets/image' + (i + 2) + '.jpg', caption: 'Slide ' + (i + 1) };
+        const slotId = 'gal' + i;
+        slots.innerHTML += `
+          <div class="panel" style="padding:12px">
+            <div style="font-weight:800;margin-bottom:8px;color:#285f9d">Slide ${i + 1}</div>
+            <img id="${slotId}Prev" src="${slide.src}?t=${Date.now()}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:8px;border:1px solid #d8e0e8">
+            <label>Caption</label>
+            <input id="${slotId}Cap" value="${esc(slide.caption)}" style="margin-bottom:6px">
+            <label>Replace Image</label>
+            <input type="file" accept="image/*" style="width:auto;font-size:11px" onchange="uploadWebImage(this,'gallery-${i}','${slotId}Prev','${slotId}Src')">
+            <input type="hidden" id="${slotId}Src" value="${esc(slide.src)}">
+          </div>`;
+      }
+    }
+
+    async function uploadWebImage(input, filename, previewId, hiddenId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => document.getElementById(previewId).src = e.target.result;
+      reader.readAsDataURL(file);
+
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('filename', 'web-' + filename);
+      toast('Uploading image...');
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById(hiddenId).value = data.path;
+          toast('Image uploaded!');
+        } else {
+          toast('Upload failed: ' + (data.error || 'unknown error'));
+        }
+      } catch (e) {
+        toast('Upload error: ' + e.message);
+      }
+    }
+
+    async function saveWebsite() {
+      if (!db.website) db.website = { hero: {}, gallery: [] };
+      db.website.hero = {
+        eyebrow:     document.getElementById('webEyebrow').value.trim(),
+        heading:     document.getElementById('webHeading').value.trim(),
+        tagline:     document.getElementById('webTagline').value.trim(),
+        description: document.getElementById('webDescription').value.trim(),
+        heroImage:   document.getElementById('webHeroPath').value || 'assets/image1.jpg'
+      };
+      db.website.gallery = [];
+      for (let i = 0; i < 5; i++) {
+        db.website.gallery.push({
+          src:     document.getElementById('gal' + i + 'Src').value,
+          caption: document.getElementById('gal' + i + 'Cap').value.trim()
+        });
+      }
+      await save();
+      toast('Website content saved and live!');
+    }
+    /* ── END WEBSITE EDITOR ──────────────────── */
+
+    function renderAll() {
+      renderNav();
+      fillSelects(); // Always fill selects, even if not logged in (e.g., loginRole)
+      if (!currentUser) return; // Stop rendering data if not logged in
+
+      renderDashboard();
+      renderStudents();
+      renderStaff();
+      renderClasses();
+      renderSubjects();
+      renderScores();
+      renderFees();
+      renderFeeStructures();
+      renderAttendance();
+      renderUsers();
+      renderSettings();
+      renderTools();
+      renderReports();
+      renderWebsite();
+      if (currentUser?.role === "Administrator") renderActivityLog();
+    }
+
+    attendanceDate.value = today;
+    eventDate.value = today;
+
+    load();
+    previewScore();
+  </script>
+</body>
+</html>
